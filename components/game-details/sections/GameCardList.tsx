@@ -33,7 +33,7 @@ function GameCard({ item }: { item: StoreItem }) {
   return (
     <li>
       <Link
-        href={gameDetailsPath(item.id)}
+        href={gameDetailsPath(item.id, item.name)}
         className="glow-card group flex h-full flex-col gap-2.5 rounded-lg border border-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <div className="relative aspect-[460/215] overflow-hidden rounded-md bg-muted">

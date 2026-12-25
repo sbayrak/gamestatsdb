@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { ReactNode } from "react";
 
 interface PanelTitleProps {
@@ -8,7 +9,10 @@ interface PanelTitleProps {
   href?: string;
 }
 
-/** Panel heading: large title with an arrow that links to the full list. */
+/**
+ * Panel heading: large title with an arrow that links to the full list.
+ * Site paths ("/most-played") stay in the tab; other URLs open a new one.
+ */
 export function PanelTitle({ id, title, href }: PanelTitleProps) {
   const text = (
     <>
@@ -27,7 +31,14 @@ export function PanelTitle({ id, title, href }: PanelTitleProps) {
       id={id}
       className="text-xl font-medium leading-tight text-foreground sm:text-[1.375rem]"
     >
-      {href ? (
+      {href?.startsWith("/") ? (
+        <Link
+          href={href}
+          className="group/title inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+        >
+          {text}
+        </Link>
+      ) : href ? (
         <a
           href={href}
           target="_blank"

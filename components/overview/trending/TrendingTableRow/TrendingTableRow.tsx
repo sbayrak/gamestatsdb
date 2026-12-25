@@ -48,11 +48,11 @@ export default function TrendingTableRow({
   return (
     <tr
       className='rise-in group border-t border-border/70 transition-colors hover:bg-foreground/[0.04]'
-      style={{ animationDelay: `${index * 35}ms` }}
+      style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
     >
       <td className='py-2.5'>
         <Link
-          href={gameDetailsPath(appid)}
+          href={gameDetailsPath(appid, name)}
           tabIndex={-1}
           aria-hidden='true'
           className='relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]'
@@ -75,7 +75,7 @@ export default function TrendingTableRow({
       </td>
       <td className='py-2.5 pr-2 pl-3'>
         <Link
-          href={gameDetailsPath(appid)}
+          href={gameDetailsPath(appid, name)}
           className='block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary'
         >
           <span className='sr-only'>#{rank} </span>

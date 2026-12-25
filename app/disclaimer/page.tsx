@@ -1,4 +1,12 @@
 import Layout from "@/components/layout/Layout";
+import { pageMetadata } from "@/shared/seo";
+
+export const metadata = pageMetadata({
+  title: "Disclaimer",
+  description:
+    "GamestatsDB is an independent project, not affiliated with or endorsed by Valve or Steam. Game names, art and trademarks belong to their owners.",
+  path: "/disclaimer",
+});
 
 export default function DisclaimerPage() {
   return (

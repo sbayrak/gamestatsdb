@@ -25,49 +25,38 @@ describe('Trending Component', () => {
       },
     };
 
-    // Mock the second fetch calls to Steam Store API
-    const mockGameDetails: Record<
-      string,
-      {
-        data: {
-          name: string;
-          header_image: string;
-          is_free: boolean;
-          platforms: { windows: boolean; mac: boolean; linux: boolean };
-        };
-      }
-    > = {
-      '570': {
-        data: {
-          name: 'Dota 2',
-          header_image:
-            'https://cdn.akamai.steamstatic.com/steam/apps/570/header.jpg',
-          is_free: true,
-          platforms: { windows: true, mac: true, linux: true },
-        },
+    // Store data for all ranked games comes from one batched GetItems call
+    const storeItem = (id: number, name: string) => ({
+      success: 1,
+      id,
+      name,
+      is_free: true,
+      platforms: { windows: true, mac: true, steamos_linux: true },
+      assets: {
+        asset_url_format: `steam/apps/${id}/\${FILENAME}`,
+        header: 'header.jpg',
       },
-      '730': {
-        data: {
-          name: 'Counter-Strike: Global Offensive',
-          header_image:
-            'https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg',
-          is_free: true,
-          platforms: { windows: true, mac: true, linux: true },
-        },
+    });
+    const mockStoreItems = {
+      response: {
+        store_items: [
+          storeItem(570, 'Dota 2'),
+          storeItem(730, 'Counter-Strike: Global Offensive'),
+        ],
       },
     };
 
-    // Setup fetch mock implementations
     fetchMock.mockImplementation((url: string) => {
       if (url.includes('GetMostPlayedGames')) {
         return Promise.resolve({
+          ok: true,
           json: () => Promise.resolve(mockMostPlayedGames),
         });
       }
-      if (url.includes('appdetails')) {
-        const appId = url.match(/appids=(\d+)/)?.[1] || '';
+      if (url.includes('IStoreBrowseService/GetItems')) {
         return Promise.resolve({
-          json: () => Promise.resolve({ [appId]: mockGameDetails[appId] }),
+          ok: true,
+          json: () => Promise.resolve(mockStoreItems),
         });
       }
       return Promise.reject(new Error('Not found'));
@@ -83,7 +72,7 @@ describe('Trending Component', () => {
     ).toBeInTheDocument();
 
     // Verify API calls
-    expect(fetchMock).toHaveBeenCalledTimes(3); // One for trending + two for game details
+    expect(fetchMock).toHaveBeenCalledTimes(2); // Chart + one batched store lookup
     expect(fetchMock).toHaveBeenCalledWith(
       'https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/',
       expect.any(Object)

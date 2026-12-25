@@ -2,10 +2,20 @@ import { Panel, PanelTitle } from "@/components/ui/panel";
 import { getTrendingGames } from "./api";
 import TrendingTableRow from "./TrendingTableRow/TrendingTableRow";
 
-const MOST_PLAYED_URL = "https://store.steampowered.com/charts/mostplayed";
+interface TrendingProps {
+  /** How many games to list (Steam ranks up to 100). */
+  limit?: number;
+  title?: string;
+  /** Where the title links to; null on the full list page itself. */
+  href?: string | null;
+}
 
-export default async function Trending() {
-  const games = await getTrendingGames();
+export default async function Trending({
+  limit = 10,
+  title = "Most Played Games",
+  href = "/most-played",
+}: TrendingProps = {}) {
+  const games = await getTrendingGames(limit);
 
   return (
     <Panel id="most-played">
@@ -21,8 +31,8 @@ export default async function Trending() {
             <th colSpan={2} className="pb-3 text-left font-normal">
               <PanelTitle
                 id="most-played-heading"
-                title="Most Played Games"
-                href={MOST_PLAYED_URL}
+                title={title}
+                href={href ?? undefined}
               />
             </th>
             <th className="pb-3.5 text-right text-sm font-semibold text-foreground">

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
+import { ReactNode } from "react";
 import { NamedTag, StoreItem } from "../types";
 import { formatDate, storeAssetUrl, storePageUrl } from "../utils";
 
@@ -41,9 +42,12 @@ function releaseLabel(item: StoreItem): string | undefined {
 export function GameHero({
   item,
   tags,
+  breadcrumb,
 }: {
   item: StoreItem;
   tags: NamedTag[];
+  /** Shown above the title, over the backdrop. */
+  breadcrumb?: ReactNode;
 }) {
   const backdrop =
     storeAssetUrl(item.assets, "library_hero") ??
@@ -71,7 +75,17 @@ export function GameHero({
       {/* Keeps text legible on bright art: darker toward the left and bottom. */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background/95 via-background/60 to-background/10" />
 
-      <div className="mx-auto flex w-full max-w-7xl items-end gap-4 px-4 pt-10 pb-20 sm:gap-6 sm:px-6 sm:pt-16 sm:pb-24">
+      {breadcrumb && (
+        <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-5">
+          {breadcrumb}
+        </div>
+      )}
+
+      <div
+        className={`mx-auto flex w-full max-w-7xl items-end gap-4 px-4 pb-20 sm:gap-6 sm:px-6 sm:pb-24 ${
+          breadcrumb ? "pt-6 sm:pt-10" : "pt-10 sm:pt-16"
+        }`}
+      >
         {cover && (
           <div className="relative aspect-[2/3] w-24 shrink-0 overflow-hidden rounded-lg bg-muted shadow-2xl shadow-black/60 ring-1 ring-white/10 sm:w-36 lg:w-44">
             <Image

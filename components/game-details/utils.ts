@@ -109,6 +109,23 @@ export function formatDate(unixSeconds: number | undefined): string | undefined 
   }).format(new Date(unixSeconds * 1000));
 }
 
+/**
+ * "25 Dec 2026, 14:05 UTC". Dates live numbers so readers and AI answers
+ * can tell how fresh they are.
+ */
+export function formatUtcTimestamp(date: Date): string {
+  const text = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "UTC",
+  }).format(date);
+  return `${text} UTC`;
+}
+
 /** Minutes (as Steam reports playtime) to a short "123 h" label. */
 export function formatPlaytime(minutes: number | undefined): string | undefined {
   if (minutes === undefined) return;
@@ -155,7 +172,11 @@ export function plainText(input: string, maxLength = 220): string {
   const text = input
     .replace(/\[[^\]]+\]/g, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/\{STEAM_CLAN_IMAGE\}\S*/g, " ")
+    // Steam image placeholders ({STEAM_CLAN_IMAGE}, {STEAM_CLAN_LOC_IMAGE})
+    // and bare links are noise in a text preview.
+    .replace(/\{STEAM_[A-Z_]+\}\S*/g, " ")
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/\\/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   return text.length > maxLength

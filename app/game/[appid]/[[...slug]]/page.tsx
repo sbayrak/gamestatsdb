@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ReactNode, Suspense } from "react";
 import {
   AchievementsSection,
@@ -7,7 +7,11 @@ import {
   DeckSection,
   DetailsSection,
   DlcSection,
+  gameDescription,
   GameHero,
+  gamePageTitle,
+  GameSummary,
+  getCurrentPlayers,
   getGameStoreItem,
   getTagNames,
   KeyStats,
@@ -26,21 +30,35 @@ import {
   SimilarGamesSection,
   StickySteamLink,
   storeAssetUrl,
+  videoGameJsonLd,
 } from "@/components/game-details";
+import { Breadcrumbs } from "@/components/breadcrumbs/Breadcrumbs";
 import { cn } from "@/lib/utils";
+import { JsonLd, pageMetadata } from "@/shared/seo";
+import { gameDetailsPath, gameSlug } from "@/shared/utils";
 
 // Store data is cached per fetch (1h); the page itself can be ISR'd too.
 export const revalidate = 3600;
 
 interface GamePageProps {
-  params: Promise<{ appid: string }>;
+  /** `slug` is the optional name part: /game/730/counter-strike-2. */
+  params: Promise<{ appid: string; slug?: string[] }>;
 }
 
+/**
+ * Loads the game and sends any URL with a missing or outdated name slug
+ * (/game/730, /game/730/old-name) to the canonical one with a 308.
+ */
 async function loadGame(params: GamePageProps["params"]) {
-  const appid = parseAppId((await params).appid);
+  const { appid: rawAppId, slug } = await params;
+  const appid = parseAppId(rawAppId);
   if (!appid) notFound();
   const item = await getGameStoreItem(appid);
   if (!item) notFound();
+
+  if ((slug ?? []).join("/") !== gameSlug(item.name)) {
+    permanentRedirect(gameDetailsPath(appid, item.name));
+  }
   return item;
 }
 
@@ -49,14 +67,18 @@ export async function generateMetadata({
 }: GamePageProps): Promise<Metadata> {
   const appid = parseAppId((await params).appid);
   const item = appid ? await getGameStoreItem(appid) : undefined;
-  if (!item) return { title: "Game not found | GamestatsDB" };
+  if (!item) return { title: "Game not found", robots: { index: false } };
 
+  const players = await getCurrentPlayers(item.id);
   const image = storeAssetUrl(item.assets, "header");
-  return {
-    title: `${item.name} stats, players & reviews | GamestatsDB`,
-    description: item.basic_info?.short_description,
-    openGraph: image ? { images: [image] } : undefined,
-  };
+  return pageMetadata({
+    ...gamePageTitle(item.name),
+    description: gameDescription(item, players),
+    path: gameDetailsPath(item.id, item.name),
+    image: image
+      ? { url: image, width: 460, height: 215, alt: `${item.name} header art` }
+      : undefined,
+  });
 }
 
 /**
@@ -92,6 +114,7 @@ export default async function GamePage({ params }: GamePageProps) {
   const appid = item.id;
   const tags = nameTags(item, await getTagNames(), 15);
   const hasDlc = !!item.extra_details?.dlc_for_purchase?.dlc.length;
+  const path = gameDetailsPath(appid, item.name);
 
   const nav: SectionNavItem[] = [
     { id: "overview", label: "Overview" },
@@ -106,14 +129,24 @@ export default async function GamePage({ params }: GamePageProps) {
   return (
     <article className="relative isolate flex w-full flex-col overflow-x-clip pb-20">
       <ScrollReset key={appid} />
+      <JsonLd data={videoGameJsonLd(item, tags, path)} />
       <AmbientGlow item={item} />
-      <GameHero item={item} tags={tags} />
+      <GameHero
+        item={item}
+        tags={tags}
+        breadcrumb={
+          <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: item.name }]} />
+        }
+      />
 
       <div className="relative z-10 mx-auto -mt-12 flex w-full max-w-7xl flex-col gap-4 px-4 sm:-mt-14 sm:px-6">
         <Suspense fallback={<KeyStatsSkeleton />}>
           <KeyStats item={item} />
         </Suspense>
         <MobilePurchaseBar item={item} />
+        <Suspense fallback={null}>
+          <GameSummary item={item} />
+        </Suspense>
       </div>
 
       {/* Direct child of <article> so it can stick for the whole page. */}
