@@ -1,5 +1,13 @@
 import Layout from "@/components/layout/Layout";
+import { pageMetadata } from "@/shared/seo";
 import Link from "next/link";
+
+export const metadata = pageMetadata({
+  title: "Contact",
+  description:
+    "Contact the maker of GamestatsDB about Steam stats, bugs, missing games, feature ideas or questions about where the player counts and charts come from.",
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

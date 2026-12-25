@@ -5,9 +5,9 @@ import Link from "next/link";
 import SectionLink from "./section-link/section-link";
 
 const NAV_LINKS = [
-  { href: "/#most-played", label: "Most Played" },
-  { href: "/#top-sellers", label: "Top Sellers" },
-  { href: "/#specials", label: "Specials" },
+  { href: "/most-played", label: "Most Played" },
+  { href: "/top-sellers", label: "Top Sellers" },
+  { href: "/deals", label: "Deals" },
   { href: "/about", label: "About" },
 ];
 

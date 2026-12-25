@@ -13,6 +13,8 @@ import {
   NewsResponse,
   ReviewHistogramResponse,
   StoreItem,
+  WeeklyTopSeller,
+  WeeklyTopSellersResponse,
 } from "./types";
 
 /**
@@ -118,6 +120,29 @@ export async function getStoreCards(appids: number[]): Promise<StoreItem[]> {
   return getStoreItems(appids, CARD_DATA_REQUEST);
 }
 
+/** What ranked lists show per row: art, price, platforms, reviews. */
+export const LIST_DATA_REQUEST = {
+  ...CARD_DATA_REQUEST,
+  include_platforms: true,
+};
+
+/**
+ * Rows for ranked lists (most played, sitemap). One request per 100 apps
+ * instead of one appdetails call per app, so long lists stay cheap.
+ */
+export async function getStoreListItems(
+  appids: number[],
+): Promise<StoreItem[]> {
+  const chunks: number[][] = [];
+  for (let i = 0; i < appids.length; i += 100) {
+    chunks.push(appids.slice(i, i + 100));
+  }
+  const results = await Promise.all(
+    chunks.map((chunk) => getStoreItems(chunk, LIST_DATA_REQUEST)),
+  );
+  return results.flat();
+}
+
 export async function getSimilarGames(
   appid: number,
   count = 12,
@@ -180,11 +205,8 @@ export async function getCurrentPlayers(
  * the live player count. Undefined when the game isn't in the top 100.
  */
 export async function getConcurrentRank(appid: number) {
-  const data = await steamJson<ConcurrentChartResponse>(
-    `${STEAM_API}/ISteamChartsService/GetGamesByConcurrentPlayers/v1/`,
-    REVALIDATE.live,
-  );
-  return data?.response.ranks?.find((r) => r.appid === appid);
+  const ranks = await getConcurrentChart();
+  return ranks.find((r) => r.appid === appid);
 }
 
 /** Names, descriptions, icons and global unlock % in one keyless call. */
@@ -228,6 +250,33 @@ export async function getDeckReport(appid: number) {
     REVALIDATE.slow,
   );
   return data?.success === 1 ? data.results : undefined;
+}
+
+/** Steam's weekly top sellers by revenue (up to 100), with row data. */
+export async function getWeeklyTopSellers(
+  count = 100,
+): Promise<WeeklyTopSeller[]> {
+  const data = await steamJson<WeeklyTopSellersResponse>(
+    serviceUrl("IStoreTopSellersService/GetWeeklyTopSellers/v1/", {
+      country_code: STEAM_COUNTRY,
+      context: STORE_CONTEXT,
+      data_request: LIST_DATA_REQUEST,
+      page_count: count,
+    }),
+    REVALIDATE.store,
+  );
+  return (data?.response.ranks ?? []).filter(
+    (rank) => rank.item?.success === 1 && rank.item.visible !== false,
+  );
+}
+
+/** Today's top 100 by concurrent players (live). */
+export async function getConcurrentChart() {
+  const data = await steamJson<ConcurrentChartResponse>(
+    `${STEAM_API}/ISteamChartsService/GetGamesByConcurrentPlayers/v1/`,
+    REVALIDATE.live,
+  );
+  return data?.response.ranks ?? [];
 }
 
 /** Undocumented: 30-day FPS reports per (unlabelled) hardware cluster. */

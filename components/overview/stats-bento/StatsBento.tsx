@@ -119,7 +119,7 @@ export default async function StatsBento() {
     >
       {/* Big tile: the #1 game, artwork as background. */}
       <Link
-        href={gameDetailsPath(top.appid)}
+        href={gameDetailsPath(top.appid, top.name)}
         className="glow-card group relative isolate flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-xl border border-border/60 bg-card p-5 focus-visible:outline-2 focus-visible:outline-ring sm:col-span-2 lg:row-span-2"
       >
         {top.header_image && (
@@ -173,7 +173,7 @@ export default async function StatsBento() {
         icon={<TrendingUp />}
         href={
           climber
-            ? gameDetailsPath(climber.game.appid)
+            ? gameDetailsPath(climber.game.appid, climber.game.name)
             : undefined
         }
       >
@@ -200,7 +200,7 @@ export default async function StatsBento() {
         label="Deepest deal"
         icon={<BadgePercent />}
         href={
-          deal ? gameDetailsPath(deal.id) : undefined
+          deal ? gameDetailsPath(deal.id, deal.name) : undefined
         }
       >
         {deal ? (

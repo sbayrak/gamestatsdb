@@ -63,14 +63,16 @@ export async function DeckSection({ appid }: { appid: number }) {
           </h3>
           <dl className="flex flex-col gap-3">
             {frameRates.map((cluster, index) => (
-              <div key={cluster.clusterid}>
-                <div className="mb-1 flex items-baseline justify-between text-sm">
-                  {/* Cluster ids are undocumented hardware groups; label neutrally. */}
-                  <dt className="text-muted-foreground">Hardware group {index + 1}</dt>
-                  <dd className="num font-semibold text-foreground">{cluster.mean_frame_rate} fps</dd>
-                </div>
+              // One <div> per dt/dd group is the only wrapper <dl> allows.
+              <div
+                key={cluster.clusterid}
+                className="grid grid-cols-[1fr_auto] items-baseline text-sm"
+              >
+                {/* Cluster ids are undocumented hardware groups; label neutrally. */}
+                <dt className="mb-1 text-muted-foreground">Hardware group {index + 1}</dt>
+                <dd className="num mb-1 font-semibold text-foreground">{cluster.mean_frame_rate} fps</dd>
                 <dd
-                  className="h-1.5 overflow-hidden rounded-full bg-muted"
+                  className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted"
                   aria-hidden="true"
                 >
                   <div
@@ -78,7 +80,7 @@ export async function DeckSection({ appid }: { appid: number }) {
                     style={{ width: `${Math.min(100, (cluster.mean_frame_rate / FPS_TARGET) * 100)}%` }}
                   />
                 </dd>
-                <dd className="num mt-1 text-xs text-muted-foreground">
+                <dd className="num col-span-2 mt-1 text-xs text-muted-foreground">
                   {formatCompact(Number(cluster.report_count))} reports
                 </dd>
               </div>

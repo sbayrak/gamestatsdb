@@ -18,7 +18,7 @@ interface SearchResultItemProps {
 export default function SearchResultItem({ app, onSelect }: SearchResultItemProps) {
   return (
     <Link
-      href={gameDetailsPath(app.id)}
+      href={gameDetailsPath(app.id, app.name)}
       onClick={onSelect}
       className="group flex items-center gap-4 py-0 pr-4 transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.08] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >

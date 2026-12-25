@@ -60,7 +60,7 @@ describe("TopSellers", () => {
   it("links each game to its details page", async () => {
     render(await TopSellers());
     const link = screen.getByRole("link", { name: /test game/i });
-    expect(link).toHaveAttribute("href", "/game/12345");
+    expect(link).toHaveAttribute("href", "/game/12345/test-game");
   });
 
   it("renders discount when game has discount", async () => {

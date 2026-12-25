@@ -1,4 +1,12 @@
 import Layout from "@/components/layout/Layout";
+import { pageMetadata } from "@/shared/seo";
+
+export const metadata = pageMetadata({
+  title: "About GamestatsDB",
+  description:
+    "GamestatsDB is an independent site that tracks Steam: live player counts, most played games, top sellers, deals, reviews and achievements for every game.",
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

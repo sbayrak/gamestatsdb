@@ -244,6 +244,22 @@ export interface ConcurrentChartResponse {
   };
 }
 
+export interface WeeklyTopSeller {
+  rank: number;
+  appid: number;
+  /** 0 when the game is new to the chart this week. */
+  last_week_rank?: number;
+  consecutive_weeks?: number;
+  item?: StoreItem;
+}
+
+export interface WeeklyTopSellersResponse {
+  response: {
+    start_date?: number;
+    ranks?: WeeklyTopSeller[];
+  };
+}
+
 export interface Achievement {
   internal_name: string;
   localized_name: string;

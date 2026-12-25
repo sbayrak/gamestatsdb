@@ -7,7 +7,6 @@ import Discount from "./components/Discount/Discount";
 import Price from "./components/Price/Price";
 
 const FALLBACK_IMAGE = "/no-image.svg";
-const TOP_SELLERS_URL = "https://store.steampowered.com/search/?filter=topsellers";
 
 export default async function TopSellers() {
   const topSellers = await getTopSellersData();
@@ -27,7 +26,7 @@ export default async function TopSellers() {
               <PanelTitle
                 id="top-sellers-heading"
                 title="Top Sellers"
-                href={TOP_SELLERS_URL}
+                href="/top-sellers"
               />
             </th>
             <th className="pb-3.5 text-right text-sm font-semibold text-foreground">
@@ -47,7 +46,7 @@ export default async function TopSellers() {
             >
               <td className="py-2.5">
                 <Link
-                  href={gameDetailsPath(topSeller.id)}
+                  href={gameDetailsPath(topSeller.id, topSeller.name)}
                   tabIndex={-1}
                   aria-hidden="true"
                   className="relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]"
@@ -63,7 +62,7 @@ export default async function TopSellers() {
               </td>
               <td className="py-2.5 pr-2 pl-3">
                 <Link
-                  href={gameDetailsPath(topSeller.id)}
+                  href={gameDetailsPath(topSeller.id, topSeller.name)}
                   className="block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary"
                 >
                   {topSeller.name}

@@ -1,4 +1,10 @@
 export * from "./api";
+export {
+  GameSummary,
+  gameDescription,
+  gamePageTitle,
+  videoGameJsonLd,
+} from "./seo";
 export { nameTags, parseAppId, storeAssetUrl } from "./utils";
 export {
   AmbientGlow,

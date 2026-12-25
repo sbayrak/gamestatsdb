@@ -34,7 +34,7 @@ export default async function Specials() {
           <PanelTitle
             id="specials-heading"
             title="Steam Specials"
-            href={SPECIALS_URL}
+            href="/deals"
           />
           <div className="flex gap-1.5">
             <CarouselPrevious className={ARROW_CLASSES} />
@@ -54,7 +54,7 @@ export default async function Specials() {
                 className="basis-[78%] sm:basis-1/2 md:basis-1/3 xl:basis-1/5"
               >
                 <Link
-                  href={gameDetailsPath(game.id)}
+                  href={gameDetailsPath(game.id, game.name)}
                   className="glow-card group block rounded-lg border border-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <div className="relative overflow-hidden rounded-md">

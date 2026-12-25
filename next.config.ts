@@ -3,6 +3,11 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: true,
+  // Put <title>, description and canonical in <head> for every visitor
+  // instead of streaming them into <body>. Crawlers that don't run JS
+  // (ChatGPT search, Perplexity, Lighthouse) only read <head>. Game pages
+  // already wait for the same Steam data, so this costs no time.
+  htmlLimitedBots: /.*/,
   images: {
     // domains: ['shared.akamai.steamstatic.com'],
     remotePatterns: [

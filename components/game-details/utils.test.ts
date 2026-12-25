@@ -98,4 +98,12 @@ describe("plainText", () => {
     );
     expect(plainText("abcdefghij", 5)).toBe("abcde…");
   });
+
+  it("drops Steam image placeholders, bare links and backslashes", () => {
+    expect(
+      plainText(
+        "Update\\Fixed{STEAM_CLAN_LOC_IMAGE}/3381077/a.jpg The finals https://clan.fastly.steamstatic.com/x.png are set",
+      ),
+    ).toBe("Update Fixed The finals are set");
+  });
 });
