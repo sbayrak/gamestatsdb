@@ -1,40 +1,30 @@
+import Image from "next/image";
 import Link from "next/link";
+
+const FOOTER_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/disclaimer", label: "Disclaimer" },
+  { href: "/data-source", label: "Data Source" },
+  { href: "/contact", label: "Contact" },
+];
 
 export function Footer() {
   return (
-    <footer className="w-full bg-gray-900/20 text-slate-400 py-8 px-4 mt-auto border-t border-primary/20">
-      <div className="max-w-5xl mx-auto flex flex-col gap-6">
-        <nav className="w-full flex items-center justify-center gap-4 text-sm font-medium text-slate-200">
-          <Link href="/about" className="hover:text-white transition-colors">
-            About
-          </Link>
-          <span className="text-slate-700">|</span>
-          <Link
-            href="/disclaimer"
-            className="hover:text-white transition-colors"
-          >
-            Disclaimer
-          </Link>
-          <span className="text-slate-700">|</span>
-          <Link
-            href="/data-source"
-            className="hover:text-white transition-colors"
-          >
-            Data Source
-          </Link>
-          <span className="text-slate-700">|</span>
-          <Link href="/contact" className="hover:text-white transition-colors">
-            Contact
-          </Link>
-        </nav>
-
-        <div className="flex flex-col gap-2 text-sm text-slate-500 text-center">
+    <footer className="mt-auto w-full border-t border-border/60 bg-topbar text-muted-foreground">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
+        <div className="flex max-w-2xl flex-col gap-3 text-xs leading-relaxed">
+          <div className="flex items-center gap-2 text-base font-bold text-foreground">
+            <Image src="/logo.png" alt="" width={22} height={22} />
+            <span>
+              Gamestats<span className="text-primary">DB</span>
+            </span>
+          </div>
           <p>
             Statistics and game information are sourced from{" "}
-            <strong className="font-semibold text-primary">Steam</strong>. This
-            project is entirely independent and not endorsed by or associated
-            with Valve Corporation. All registered names and marks belong to
-            their respective owners.
+            <strong className="font-semibold text-foreground">Steam</strong>.
+            This project is entirely independent and not endorsed by or
+            associated with Valve Corporation. All registered names and marks
+            belong to their respective owners.
           </p>
           <p>
             Built by{" "}
@@ -42,7 +32,7 @@ export function Footer() {
               href="https://suatbayrak.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary hover:text-white transition-colors"
+              className="font-semibold text-primary underline-offset-2 hover:underline"
             >
               Suat Bayrak
             </a>{" "}
@@ -50,6 +40,21 @@ export function Footer() {
             {new Date().getFullYear()} GamestatsDB.
           </p>
         </div>
+
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium md:flex-col md:items-end"
+        >
+          {FOOTER_LINKS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className="text-foreground/85 transition-colors hover:text-primary"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </footer>
   );

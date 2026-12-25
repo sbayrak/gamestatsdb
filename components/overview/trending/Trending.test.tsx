@@ -76,7 +76,7 @@ describe('Trending Component', () => {
     render(await Trending());
 
     // Check if game names are rendered
-    expect(await screen.findByText('Trending Games')).toBeInTheDocument();
+    expect(await screen.findByText('Most Played Games')).toBeInTheDocument();
     expect(await screen.findByText('Dota 2')).toBeInTheDocument();
     expect(
       await screen.findByText('Counter-Strike: Global Offensive')

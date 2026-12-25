@@ -5,10 +5,10 @@ type PlatformsProps = Pick<Game, 'platforms'>;
 
 export default function Platforms({ platforms }: PlatformsProps) {
   return (
-    <div className='flex justify-center items-center gap-2'>
-      {platforms.windows && <Grid2X2 width={16} />}
-      {platforms.mac && <Apple width={16} />}
-      {platforms.linux && <Bird width={16} />}
+    <div className='flex items-center gap-1.5'>
+      {platforms.windows && <Grid2X2 width={13} height={13} aria-label='Windows' />}
+      {platforms.mac && <Apple width={13} height={13} aria-label='macOS' />}
+      {platforms.linux && <Bird width={13} height={13} aria-label='Linux' />}
     </div>
   );
 }

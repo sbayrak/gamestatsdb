@@ -8,7 +8,7 @@ describe('Typography', () => {
     const typographyElement = screen.getByText(testText);
 
     expect(typographyElement).toBeInTheDocument();
-    expect(typographyElement).toHaveClass('text-primary');
+    expect(typographyElement).toHaveClass('text-foreground');
     expect(typographyElement).toHaveClass('text-4xl');
   });
 
@@ -18,7 +18,7 @@ describe('Typography', () => {
     const typographyElement = screen.getByText(testText);
 
     expect(typographyElement).toBeInTheDocument();
-    expect(typographyElement).toHaveClass('text-primary');
+    expect(typographyElement).toHaveClass('text-foreground');
     expect(typographyElement).toHaveClass('text-2xl');
   });
 });

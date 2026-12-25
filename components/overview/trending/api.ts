@@ -9,7 +9,7 @@ export async function getTrendingGames(): Promise<Game[]> {
   );
 
   const data: GetMostPlayedGames = await res.json();
-  const games = data.response.ranks.slice(0, 5);
+  const games = data.response.ranks.slice(0, 10);
 
   // Fetch details for each game
   const detailedGames: Array<Game> = await Promise.all(
@@ -24,10 +24,6 @@ export async function getTrendingGames(): Promise<Game[]> {
 
       const detailsData = (await detailsRes.json()) as GameDetails;
       const info = detailsData[game.appid]?.data;
-
-      if (info.name.includes('battlefield')) {
-        console.log('trending log ', info);
-      }
 
       return {
         appid: game.appid,

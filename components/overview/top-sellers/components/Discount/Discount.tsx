@@ -8,7 +8,7 @@ export default function Discount({ discount_percent, styles }: DiscountProps) {
   return (
     <span
       className={clsx(
-        "bg-primary text-gray-800 px-2 py-1 font-bold rounded-xl text-xs",
+        "num inline-block rounded bg-positive/15 px-1.5 py-0.5 text-[0.8125rem] font-semibold text-positive",
         styles,
       )}
     >
