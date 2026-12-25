@@ -1,4 +1,4 @@
-import { Monitor, Apple, Gamepad2 } from "lucide-react";
+import { Monitor, Apple, Gamepad2, ChevronRight } from "lucide-react";
 
 export interface SteamApp {
   id: number;
@@ -13,28 +13,39 @@ interface SearchResultItemProps {
 
 export default function SearchResultItem({ app }: SearchResultItemProps) {
   return (
-    <div className="flex items-center space-x-4 py-4 border-b border-slate-700/50 hover:bg-slate-800/30 transition-colors cursor-pointer group px-4 rounded-md">
-      <div className="relative w-28 h-12 md:w-36 md:h-16 flex-shrink-0 bg-slate-800 rounded-md overflow-hidden">
+    <a
+      href={`https://store.steampowered.com/app/${app.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-4 py-0 pr-4 transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.08] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+    >
+      <div className="relative h-[45px] w-[120px] shrink-0 overflow-hidden bg-muted">
         <img
           src={app.tiny_image}
-          alt={app.name}
-          className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover"
         />
       </div>
 
-      <div className="flex flex-col flex-grow justify-center">
-        <div className="flex items-baseline space-x-2">
-          <h3 className="text-white font-bold text-lg leading-tight">
-            {app.name}
-          </h3>
-        </div>
+      <div className="flex min-w-0 flex-grow flex-col justify-center">
+        <h3 className="truncate font-medium leading-tight text-foreground transition-colors group-hover:text-primary">
+          {app.name}
+        </h3>
       </div>
 
-      <div className="flex items-center space-x-2 text-slate-500">
-        {app.platforms?.windows && <Monitor size={16} />}
-        {app.platforms?.mac && <Apple size={16} />}
-        {app.platforms?.linux && <Gamepad2 size={16} />}
+      <div className="flex items-center gap-2 text-muted-foreground">
+        {app.platforms?.windows && (
+          <Monitor size={15} aria-label="Windows" />
+        )}
+        {app.platforms?.mac && <Apple size={15} aria-label="macOS" />}
+        {app.platforms?.linux && <Gamepad2 size={15} aria-label="Linux" />}
+        <ChevronRight
+          size={16}
+          aria-hidden="true"
+          className="ml-1 text-muted-foreground/50 transition-transform motion-safe:group-hover:translate-x-0.5"
+        />
       </div>
-    </div>
+    </a>
   );
 }

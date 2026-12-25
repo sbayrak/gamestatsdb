@@ -1,11 +1,14 @@
-import { TableCell, TableRow } from '@/components/ui/table';
-import { SquareArrowOutUpRight } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { steamAppDetailsUrl } from '../utils';
 import { LastWeekRank } from './LastWeekRank';
 import Platforms from './Platforms';
 import Price from './Price';
+
+const MEDALS: Record<number, string> = {
+  1: 'bg-gold text-black shadow-[0_0_12px_var(--gold)]',
+  2: 'bg-silver text-black',
+  3: 'bg-bronze text-black',
+};
 
 interface TrendingTableRowProps {
   appid: number;
@@ -14,6 +17,8 @@ interface TrendingTableRowProps {
   peak_in_game: number;
   last_week_rank: number;
   rank: number;
+  /** Row position, used to stagger the reveal animation. */
+  index?: number;
   is_free: boolean;
   price?: string;
   platforms: {
@@ -33,44 +38,68 @@ export default function TrendingTableRow({
   platforms,
   price,
   rank,
+  index = 0,
 }: TrendingTableRowProps) {
-  const peakInGameFormatted = new Intl.NumberFormat('de-DE').format(
+  const peakInGameFormatted = new Intl.NumberFormat('en-US').format(
     peak_in_game
   );
 
   return (
-    <TableRow>
-      <TableCell>
-        <Image
-          src={header_image}
-          alt='some alt'
-          className='rounded'
-          width={150}
-          height={150}
-        />
-      </TableCell>
-      <TableCell className='text-center font-bold'>{name}</TableCell>
-      <TableCell className='text-center font-bold'>
-        {peakInGameFormatted}
-      </TableCell>
-      <TableCell className='text-center font-bold  h-full'>
-        <LastWeekRank rank={rank} last_week_rank={last_week_rank} />
-      </TableCell>
-      <TableCell className='text-center h-full'>
-        <Platforms platforms={platforms} />
-      </TableCell>
-      <TableCell className='text-center h-full'>
-        <Price is_free={is_free} price={price} />
-      </TableCell>
-      <TableCell className='text-center h-full'>
-        <Link
-          className='flex justify-center items-center hover:text-primary transition ease-in-out p-2'
+    <tr
+      className='rise-in group border-t border-border/70 transition-colors hover:bg-foreground/[0.04]'
+      style={{ animationDelay: `${index * 35}ms` }}
+    >
+      <td className='py-2.5'>
+        <a
           href={steamAppDetailsUrl(appid.toString())}
           target='_blank'
+          rel='noopener noreferrer'
+          tabIndex={-1}
+          aria-hidden='true'
+          className='relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]'
         >
-          <SquareArrowOutUpRight />
-        </Link>
-      </TableCell>
-    </TableRow>
+          <Image
+            src={header_image}
+            alt=''
+            fill
+            sizes='107px'
+            className='object-cover'
+          />
+          <span
+            className={`num absolute top-1 left-1 flex h-5 min-w-5 items-center justify-center rounded px-1 text-[0.6875rem] font-bold ${
+              MEDALS[rank] ?? 'bg-black/70 text-white'
+            }`}
+          >
+            {rank}
+          </span>
+        </a>
+      </td>
+      <td className='py-2.5 pr-2 pl-3'>
+        <a
+          href={steamAppDetailsUrl(appid.toString())}
+          target='_blank'
+          rel='noopener noreferrer'
+          className='block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary'
+        >
+          <span className='sr-only'>#{rank} </span>
+          {name}
+        </a>
+        <div className='mt-0.5 flex items-center gap-2 text-xs text-muted-foreground'>
+          <Platforms platforms={platforms} />
+          {(is_free || price) && (
+            <>
+              <span aria-hidden='true'>·</span>
+              <Price is_free={is_free} price={price} />
+            </>
+          )}
+        </div>
+      </td>
+      <td className='num py-2.5 text-right font-medium text-data'>
+        {peakInGameFormatted}
+      </td>
+      <td className='num hidden py-2.5 pl-2 text-right text-sm sm:table-cell'>
+        <LastWeekRank rank={rank} last_week_rank={last_week_rank} />
+      </td>
+    </tr>
   );
 }

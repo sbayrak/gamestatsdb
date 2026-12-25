@@ -13,14 +13,14 @@ export default function CardImage({ alt, src }: CardImageProps) {
   const imgSrc = src || FALLBACK_IMAGE;
 
   return (
-    <div className="relative w-full">
+    // Steam header images are 460×215; reserving the ratio avoids layout shift.
+    <div className="relative aspect-[460/215] w-full overflow-hidden bg-muted">
       <Image
         src={imgSrc}
         alt={alt}
-        width={0}
-        height={0}
-        sizes="100vw"
-        className="w-full h-auto"
+        fill
+        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 85vw"
+        className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
       />
     </div>
   );

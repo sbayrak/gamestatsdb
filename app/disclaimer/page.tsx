@@ -2,13 +2,13 @@ import Layout from "@/components/layout/Layout";
 
 export default function DisclaimerPage() {
   return (
-    <Layout className="py-12 px-4">
-      <div className="max-w-3xl">
-        <h1 className="text-3xl font-bold mb-6 text-slate-100">Disclaimer</h1>
-        <div className="space-y-4 text-slate-300">
+    <Layout className="w-full py-10 sm:py-14">
+      <article className="max-w-3xl rounded-xl border border-border/60 bg-card p-6 sm:p-10">
+        <h1 className="text-brand-gradient mb-6 pb-1 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Disclaimer</h1>
+        <div className="space-y-4 text-base leading-relaxed text-foreground/80">
           <p>
             GamestatsDB is a community-driven project and is{" "}
-            <strong className="font-semibold text-slate-200">
+            <strong className="font-semibold text-foreground">
               not affiliated with, associated with, authorized by, endorsed by,
               or in any way officially connected with Valve Corporation, Steam
             </strong>
@@ -18,7 +18,7 @@ export default function DisclaimerPage() {
             The official Steam website can be found at{" "}
             <a
               href="https://store.steampowered.com"
-              className="text-blue-400 hover:underline"
+              className="font-medium text-primary underline-offset-2 hover:underline"
             >
               store.steampowered.com
             </a>
@@ -39,7 +39,7 @@ export default function DisclaimerPage() {
             temporarily unavailable due to technical issues beyond our control.
           </p>
         </div>
-      </div>
+      </article>
     </Layout>
   );
 }

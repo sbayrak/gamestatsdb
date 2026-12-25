@@ -1,5 +1,6 @@
 export interface FeaturedCategories {
   top_sellers: TopSellers;
+  specials?: TopSellers;
 }
 
 export interface TopSellersItems {
@@ -20,6 +21,8 @@ export interface TopSellersItems {
   header_image: string;
   controller_support: string;
   is_free: boolean;
+  /** Unix seconds; only set on discounted items (specials). */
+  discount_expiration?: number;
 }
 
 export interface TopSellers {

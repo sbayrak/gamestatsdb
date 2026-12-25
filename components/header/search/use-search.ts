@@ -4,7 +4,7 @@ import { useDebounce, useEscapeKey } from "@/shared";
 export function useSearch() {
   const [isFocused, setIsFocused] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const debouncedTerm = useDebounce(searchTerm, 1000);
+  const debouncedTerm = useDebounce(searchTerm, 300);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleClose = useCallback(() => {

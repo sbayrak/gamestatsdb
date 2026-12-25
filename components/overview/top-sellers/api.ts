@@ -57,3 +57,15 @@ export async function getTopSellersData(): Promise<
 
   return;
 }
+
+/** Discounted games from the same (cached) featured-categories request. */
+export async function getSpecialsData(): Promise<
+  Array<TopSellersItems> | undefined
+> {
+  const response = await getFeaturedCategories();
+  const items = response?.specials?.items;
+
+  if (!items) return;
+
+  return filterDuplicateById(items);
+}

@@ -1,7 +1,7 @@
 import { HEADER_HEIGHT_PX } from "@/shared/constants";
 import SearchResultItem from "./search-result-item";
 import { useSearchResults } from "./use-search-results";
-import { X } from "lucide-react";
+import { SearchX, X } from "lucide-react";
 
 interface SearchResultsProps {
   query: string;
@@ -13,64 +13,79 @@ export default function SearchResults({ query, onClose }: SearchResultsProps) {
 
   return (
     <div
-      className="w-screen bg-[#0E141B] border-t border-slate-800/50 overflow-y-auto shadow-2xl relative"
-      style={{ height: `calc(100vh - ${HEADER_HEIGHT_PX})` }}
+      className="relative w-screen overflow-y-auto overscroll-contain border-t border-border/60 bg-background/95 backdrop-blur-md animate-in fade-in-0 duration-200 motion-safe:slide-in-from-top-1"
+      style={{ height: `calc(100dvh - ${HEADER_HEIGHT_PX})` }}
       onMouseDown={(e) => {
         // Prevent clicking inside the search results from triggering onBlur on the input
-        if (
-          (e.target as HTMLElement).tagName !== "BUTTON" &&
-          !(e.target as HTMLElement).closest("button")
-        ) {
+        const target = e.target as HTMLElement;
+        if (!target.closest("button") && !target.closest("a")) {
           e.preventDefault();
         }
       }}
     >
-      <div className="max-w-5xl mx-auto px-4 py-8 relative">
-        {/* Desktop ESC instruction */}
-        <div className="hidden md:flex justify-center items-center space-x-2 text-slate-500 text-xs leading-none mb-8">
-          <span>Press</span>
-          <kbd className="bg-slate-800/80 px-2 py-1 rounded text-slate-300 border border-slate-700 font-mono shadow-sm">
-            ESC
-          </kbd>
-          <span>to close</span>
+      <div className="relative mx-auto max-w-4xl px-4 py-6 sm:px-6">
+        <div className="mb-4 flex min-h-9 items-center justify-between gap-4">
+          <p
+            className="text-sm font-medium text-muted-foreground"
+            aria-live="polite"
+          >
+            {query && !isLoading
+              ? `${results.length} ${results.length === 1 ? "result" : "results"}`
+              : "Games"}
+          </p>
+
+          {/* Desktop ESC instruction */}
+          <div className="hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
+            <kbd className="num rounded border border-border bg-muted px-1.5 py-0.5 text-[0.6875rem] font-medium text-foreground/80">
+              esc
+            </kbd>
+            <span>to close</span>
+          </div>
+
+          {/* Mobile close button */}
+          <button
+            className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-foreground/[0.07] text-foreground/80 transition-colors hover:bg-foreground/[0.12] active:scale-95 md:hidden"
+            onClick={() => {
+              if (onClose) onClose();
+            }}
+            aria-label="Close search results"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Mobile close button */}
-        <button
-          className="md:hidden absolute top-0 right-4 p-2 text-slate-400 hover:text-white bg-slate-800/50 rounded-full cursor-pointer z-10"
-          onClick={() => {
-            if (onClose) onClose();
-          }}
-          aria-label="Close search results"
-        >
-          <X size={20} />
-        </button>
-
         {!query && (
-          <div className="text-slate-500 text-center mt-20 text-lg">
+          <div className="mt-24 text-center text-lg text-muted-foreground">
             Enter a game name to search...
           </div>
         )}
 
         {isLoading && query && (
-          <div className="flex justify-center mt-20">
-            <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-slate-400"></div>
+          <div className="mt-24 flex justify-center" role="status">
+            <div className="size-7 animate-spin rounded-full border-2 border-muted-foreground/25 border-t-muted-foreground" />
+            <span className="sr-only">Loading results</span>
           </div>
         )}
 
         {!isLoading && query && results.length === 0 && (
-          <div className="text-slate-500 text-center mt-20 text-lg flex flex-col items-center">
-            <span className="text-3xl mb-4 text-slate-700">🔍</span>
+          <div className="mt-24 flex flex-col items-center gap-3 text-center text-lg text-muted-foreground">
+            <SearchX className="size-9 text-muted-foreground/60" aria-hidden="true" />
             <span>No games found for &quot;{query}&quot;</span>
           </div>
         )}
 
         {!isLoading && results.length > 0 && (
-          <div className="flex flex-col gap-1">
-            {results.map((app) => (
-              <SearchResultItem key={app.id} app={app} />
+          <ul className="overflow-hidden rounded-xl border border-border/60 bg-card">
+            {results.map((app, index) => (
+              <li
+                key={app.id}
+                className="rise-in border-t border-border/70 first:border-t-0"
+                style={{ animationDelay: `${index * 30}ms` }}
+              >
+                <SearchResultItem app={app} />
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>

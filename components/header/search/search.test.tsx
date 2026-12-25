@@ -2,11 +2,11 @@ import { render, screen } from "@testing-library/react";
 import Search from "./search";
 import userEvent from "@testing-library/user-event";
 
-describe("ThemeSwitch tests", () => {
+describe("Search tests", () => {
   it("should render search input", () => {
     render(<Search />);
 
-    const input = screen.getByPlaceholderText("Search...");
+    const input = screen.getByPlaceholderText("Search games");
     const searchIcon = screen.getByTestId("search-icon");
 
     expect(input).toBeInTheDocument();
@@ -18,7 +18,7 @@ describe("ThemeSwitch tests", () => {
     const user = userEvent.setup();
     render(<Search />);
 
-    const input = screen.getByPlaceholderText("Search...") as HTMLInputElement;
+    const input = screen.getByPlaceholderText("Search games") as HTMLInputElement;
 
     await user.type(input, "some text");
 

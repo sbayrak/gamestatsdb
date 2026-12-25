@@ -16,7 +16,7 @@ interface LogoProps {
 
 export default function Logo({ size = 32, textSize }: LogoProps) {
   return (
-    <div className='flex flex-row items-center justify-center'>
+    <div className='flex flex-row items-center justify-center gap-2'>
       <Image
         src='/logo.png'
         alt='gamestatsdb_logo'
@@ -24,9 +24,14 @@ export default function Logo({ size = 32, textSize }: LogoProps) {
         height={size}
         priority={false}
       />
-      <div className={clsx('font-bold hidden sm:inline', textSize)}>
-        <span className='text-gray-500'>Gamestats</span>
-        <span className='text-primary font-extrabold'>DB</span>
+      <div
+        className={clsx(
+          'font-bold hidden sm:inline tracking-tight',
+          textSize ?? 'text-lg'
+        )}
+      >
+        <span className='text-foreground'>Gamestats</span>
+        <span className='text-primary'>DB</span>
       </div>
     </div>
   );

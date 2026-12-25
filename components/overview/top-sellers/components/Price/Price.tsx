@@ -1,4 +1,5 @@
 interface PriceProps {
+  /** Original price before the discount (shown struck through). */
   discountedPrice?: number;
   price?: number;
 }
@@ -8,17 +9,17 @@ export default function Price({ discountedPrice, price }: PriceProps) {
   const hasPrice = !!price;
 
   return (
-    <div className="p-2 flex flex-row items-center gap-x-2">
+    <div className="num flex flex-col items-end leading-tight">
       {hasDiscountedPrice && (
-        <span className="line-through text-sm text-gray-400">
+        <span className="text-xs text-muted-foreground line-through">
           €{discountedPrice}
         </span>
-      )}{" "}
+      )}
       {hasPrice && (
-        <span className="text-primary text-lg font-semibold">€{price}</span>
+        <span className="font-medium text-foreground">€{price}</span>
       )}
       {!hasPrice && !hasDiscountedPrice && (
-        <span className="text-primary">Free</span>
+        <span className="font-medium text-foreground">Free</span>
       )}
     </div>
   );

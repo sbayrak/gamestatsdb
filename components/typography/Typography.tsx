@@ -6,11 +6,18 @@ type TypographyProps = {
 };
 
 export default function Typography({ text, type }: TypographyProps) {
-  const textSize = type === 'heading' ? 'text-4xl' : 'text-2xl';
+  const isHeading = type === 'heading';
 
   return (
-    <span className={clsx('text-primary', 'text-2xl', 'font-bold', textSize)}>
+    <h2
+      className={clsx(
+        'text-foreground font-semibold',
+        isHeading
+          ? 'text-4xl leading-tight tracking-[-0.03em]'
+          : 'text-2xl leading-tight tracking-[-0.022em] sm:text-[1.75rem]'
+      )}
+    >
       {text}
-    </span>
+    </h2>
   );
 }

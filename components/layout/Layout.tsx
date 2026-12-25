@@ -7,7 +7,7 @@ interface LayoutProps extends PropsWithChildren {
 
 export default function Layout({ className, children }: LayoutProps) {
   return (
-    <div className={cn('bg-transparent relative max-w-5xl mx-auto', className)}>
+    <div className={cn('bg-transparent relative max-w-7xl mx-auto px-4 sm:px-6', className)}>
       {children}
     </div>
   );

@@ -28,20 +28,20 @@ describe('LastWeekRank', () => {
 
     const icon = screen.getByTestId('move-right-icon');
     expect(icon).toBeInTheDocument();
-    expect(icon).toHaveClass('text-gray-300');
+    expect(icon).toHaveClass('text-muted-foreground');
   });
   it('renders the correct icon and color for improved rank', () => {
     render(<LastWeekRank rank={3} last_week_rank={5} />);
 
     const icon = screen.getByTestId('trending-up-icon');
     expect(icon).toBeInTheDocument();
-    expect(icon).toHaveClass('text-green-500');
+    expect(icon).toHaveClass('text-positive');
   });
   it('renders the correct icon and color for declined rank', () => {
     render(<LastWeekRank rank={7} last_week_rank={5} />);
 
     const icon = screen.getByTestId('trending-down-icon');
     expect(icon).toBeInTheDocument();
-    expect(icon).toHaveClass('text-red-500');
+    expect(icon).toHaveClass('text-negative');
   });
 });

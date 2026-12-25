@@ -25,35 +25,41 @@ export default function Search() {
 
   return (
     <Fragment>
-      <InputGroup>
+      <InputGroup className="h-9 rounded-md border-border bg-input shadow-none transition-colors hover:border-muted-foreground/40 has-[[data-slot=input-group-control]:focus-visible]:ring-2">
         <InputGroupInput
           ref={inputRef}
-          placeholder="Search..."
+          type="search"
+          aria-label="Search games"
+          placeholder="Search games"
           onFocus={handleFocus}
           onBlur={handleBlur}
           value={searchTerm}
           onChange={handleChange}
+          className="text-[0.9375rem] placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
         <InputGroupAddon>
-          <SearchIcon data-testid="search-icon" />
+          <SearchIcon data-testid="search-icon" aria-hidden="true" />
         </InputGroupAddon>
         {searchTerm && (
           <InputGroupAddon align="inline-end">
-            <X
+            <button
+              type="button"
               data-testid="search-clear"
-              className="cursor-pointer text-slate-400 hover:text-white transition-colors"
-              size={18}
+              aria-label="Clear search"
+              className="flex size-5 cursor-pointer items-center justify-center rounded-full bg-muted-foreground/30 text-background transition-colors hover:bg-muted-foreground/50 active:scale-90"
               onMouseDown={(e) => {
                 e.preventDefault();
                 handleClear();
               }}
-            />
+            >
+              <X className="size-3" strokeWidth={3} aria-hidden="true" />
+            </button>
           </InputGroupAddon>
         )}
       </InputGroup>
       {isFocused && (
         <div
-          className={`fixed left-0 top-0 w-full z-50`}
+          className="fixed left-0 top-0 z-40 w-full"
           style={{ marginTop: HEADER_HEIGHT_PX }}
         >
           <SearchResults query={debouncedTerm} onClose={handleClose} />
