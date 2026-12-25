@@ -34,6 +34,11 @@ export default defineConfig([
     },
   },
   {
+    // Node CLI scripts.
+    files: ["scripts/**/*.{js,mjs}"],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ["**/*.test.{js,ts,jsx,tsx}"],
     languageOptions: {
       globals: {
