@@ -21,8 +21,10 @@ import {
   ReviewsSection,
   SectionNav,
   type SectionNavItem,
+  ScrollReset,
   SectionSkeleton,
   SimilarGamesSection,
+  StickySteamLink,
   storeAssetUrl,
 } from "@/components/game-details";
 import { cn } from "@/lib/utils";
@@ -103,6 +105,7 @@ export default async function GamePage({ params }: GamePageProps) {
 
   return (
     <article className="relative isolate flex w-full flex-col overflow-x-clip pb-20">
+      <ScrollReset key={appid} />
       <AmbientGlow item={item} />
       <GameHero item={item} tags={tags} />
 
@@ -114,10 +117,18 @@ export default async function GamePage({ params }: GamePageProps) {
       </div>
 
       {/* Direct child of <article> so it can stick for the whole page. */}
-      <SectionNav items={nav} className="mt-6" />
+      <SectionNav
+        items={nav}
+        action={<StickySteamLink appid={appid} />}
+        className="mt-6"
+      />
 
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pt-6 sm:gap-6 sm:px-6">
-        <Anchor id="overview" label="Overview" className="grid gap-5 sm:gap-6 lg:grid-cols-3">
+        <Anchor
+          id="overview"
+          label="Overview"
+          className="grid gap-5 sm:gap-6 lg:grid-cols-3"
+        >
           <div className="min-w-0 lg:col-span-2">
             <MediaSection item={item} />
           </div>
@@ -133,12 +144,18 @@ export default async function GamePage({ params }: GamePageProps) {
         </Anchor>
 
         <Anchor id="achievements" label="Achievements">
-          <Suspense fallback={<SectionSkeleton title="Achievements" rows={6} />}>
+          <Suspense
+            fallback={<SectionSkeleton title="Achievements" rows={6} />}
+          >
             <AchievementsSection appid={appid} />
           </Suspense>
         </Anchor>
 
-        <Anchor id="performance" label="Performance and specs" className="grid gap-5 sm:gap-6 lg:grid-cols-3">
+        <Anchor
+          id="performance"
+          label="Performance and specs"
+          className="grid gap-5 sm:gap-6 lg:grid-cols-3"
+        >
           <Suspense fallback={<SectionSkeleton title="Steam Deck" rows={4} />}>
             <DeckSection appid={appid} />
           </Suspense>
@@ -156,13 +173,17 @@ export default async function GamePage({ params }: GamePageProps) {
         )}
 
         <Anchor id="news" label="News and updates">
-          <Suspense fallback={<SectionSkeleton title="News & updates" rows={3} />}>
+          <Suspense
+            fallback={<SectionSkeleton title="News & updates" rows={3} />}
+          >
             <NewsSection appid={appid} />
           </Suspense>
         </Anchor>
 
         <Anchor id="similar" label="Similar games">
-          <Suspense fallback={<SectionSkeleton title="More like this" rows={2} />}>
+          <Suspense
+            fallback={<SectionSkeleton title="More like this" rows={2} />}
+          >
             <SimilarGamesSection appid={appid} />
           </Suspense>
         </Anchor>

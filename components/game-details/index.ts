@@ -1,6 +1,12 @@
 export * from "./api";
 export { nameTags, parseAppId, storeAssetUrl } from "./utils";
-export { AmbientGlow, GameHero, MobilePurchaseBar } from "./sections/GameHero";
+export {
+  AmbientGlow,
+  GameHero,
+  MobilePurchaseBar,
+  StickySteamLink,
+} from "./sections/GameHero";
+export { ScrollReset } from "./sections/ScrollReset";
 export { KeyStats, KeyStatsSkeleton } from "./sections/KeyStats";
 export { SectionNav, type SectionNavItem } from "./sections/SectionNav";
 export { ReviewsSection } from "./sections/ReviewsSection";

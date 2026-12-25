@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 export interface SectionNavItem {
@@ -27,9 +27,12 @@ function revealInStrip(nav: HTMLElement, link: HTMLElement) {
  */
 export function SectionNav({
   items,
+  action,
   className,
 }: {
   items: SectionNavItem[];
+  /** Pinned to the right end of the bar, outside the scrolling tabs. */
+  action?: ReactNode;
   className?: string;
 }) {
   const navRef = useRef<HTMLElement>(null);
@@ -95,21 +98,24 @@ export function SectionNav({
         className,
       )}
     >
-      <nav
-        ref={navRef}
-        aria-label="Game sections"
-        className="section-nav mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:px-6"
-      >
-        {items.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            className="relative shrink-0 whitespace-nowrap px-3 py-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <nav
+          ref={navRef}
+          aria-label="Game sections"
+          className="section-nav flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none]"
+        >
+          {items.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className="relative shrink-0 whitespace-nowrap px-3 py-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        {action}
+      </div>
     </div>
   );
 }
