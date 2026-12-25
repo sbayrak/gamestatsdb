@@ -82,7 +82,7 @@ export default function SearchResults({ query, onClose }: SearchResultsProps) {
                 className="rise-in border-t border-border/70 first:border-t-0"
                 style={{ animationDelay: `${index * 30}ms` }}
               >
-                <SearchResultItem app={app} />
+                <SearchResultItem app={app} onSelect={onClose} />
               </li>
             ))}
           </ul>

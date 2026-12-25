@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Monitor, Apple, Gamepad2, ChevronRight } from "lucide-react";
 
 export interface SteamApp {
@@ -9,14 +10,15 @@ export interface SteamApp {
 
 interface SearchResultItemProps {
   app: SteamApp;
+  /** Called when the result is picked, so the overlay can close. */
+  onSelect?: () => void;
 }
 
-export default function SearchResultItem({ app }: SearchResultItemProps) {
+export default function SearchResultItem({ app, onSelect }: SearchResultItemProps) {
   return (
-    <a
-      href={`https://store.steampowered.com/app/${app.id}`}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      href={`/game/${app.id}`}
+      onClick={onSelect}
       className="group flex items-center gap-4 py-0 pr-4 transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.08] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       <div className="relative h-[45px] w-[120px] shrink-0 overflow-hidden bg-muted">
@@ -46,6 +48,6 @@ export default function SearchResultItem({ app }: SearchResultItemProps) {
           className="ml-1 text-muted-foreground/50 transition-transform motion-safe:group-hover:translate-x-0.5"
         />
       </div>
-    </a>
+    </Link>
   );
 }
