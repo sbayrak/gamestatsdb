@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Panel, PanelTitle } from "@/components/ui/panel";
+import { gameDetailsPath } from "@/shared/utils";
 import {
   Carousel,
   CarouselContent,
@@ -52,10 +53,8 @@ export default async function Specials() {
                 key={game.id}
                 className="basis-[78%] sm:basis-1/2 md:basis-1/3 xl:basis-1/5"
               >
-                <a
-                  href={`https://store.steampowered.com/app/${game.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={gameDetailsPath(game.id)}
                   className="glow-card group block rounded-lg border border-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <div className="relative overflow-hidden rounded-md">
@@ -85,7 +84,7 @@ export default async function Specials() {
                       {endsLabel}
                     </p>
                   )}
-                </a>
+                </Link>
               </CarouselItem>
             );
           })}
