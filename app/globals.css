@@ -90,6 +90,9 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -175,6 +178,54 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+/*
+ * Game details: sticky section tabs (scrollspy). The browser tracks the
+ * current section natively via scroll-target-group (Chrome/Edge 140+) or an
+ * IntersectionObserver fallback; SectionNav mirrors either into aria-current,
+ * which is what we style. (Lightning CSS can't parse :target-current yet.)
+ */
+.section-nav {
+  scroll-target-group: auto;
+}
+.section-nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--primary);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.section-nav a[aria-current="true"] {
+  color: var(--foreground);
+}
+.section-nav a[aria-current="true"]::after {
+  opacity: 1;
+}
+
+/* Hero key art fades into the page at the bottom. */
+.hero-backdrop {
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+
+/* Ambient per-game tint fades out down the page. */
+.ambient-glow {
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.6) 45%, transparent 100%);
+}
+
+/* Native <dialog> lightbox (modern-web-guidance: dialog). */
+dialog.lightbox:modal {
+  overscroll-behavior: contain;
+}
+dialog.lightbox::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(7 8 11 / 0.88);
+  backdrop-filter: blur(6px);
 }
 
 @media (prefers-reduced-motion: reduce) {

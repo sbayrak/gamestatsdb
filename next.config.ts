@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/store_item_assets/**',
       },
+      {
+        // Achievement icons
+        protocol: 'https',
+        hostname: 'cdn.akamai.steamstatic.com',
+        port: '',
+        pathname: '/steamcommunity/public/images/apps/**',
+      },
     ],
   },
 };
