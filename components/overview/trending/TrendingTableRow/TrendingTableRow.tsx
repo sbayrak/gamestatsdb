@@ -1,5 +1,6 @@
 import Image from 'next/image';
-import { steamAppDetailsUrl } from '../utils';
+import Link from 'next/link';
+import { gameDetailsPath } from '@/shared/utils';
 import { LastWeekRank } from './LastWeekRank';
 import Platforms from './Platforms';
 import Price from './Price';
@@ -50,10 +51,8 @@ export default function TrendingTableRow({
       style={{ animationDelay: `${index * 35}ms` }}
     >
       <td className='py-2.5'>
-        <a
-          href={steamAppDetailsUrl(appid.toString())}
-          target='_blank'
-          rel='noopener noreferrer'
+        <Link
+          href={gameDetailsPath(appid)}
           tabIndex={-1}
           aria-hidden='true'
           className='relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]'
@@ -72,18 +71,16 @@ export default function TrendingTableRow({
           >
             {rank}
           </span>
-        </a>
+        </Link>
       </td>
       <td className='py-2.5 pr-2 pl-3'>
-        <a
-          href={steamAppDetailsUrl(appid.toString())}
-          target='_blank'
-          rel='noopener noreferrer'
+        <Link
+          href={gameDetailsPath(appid)}
           className='block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary'
         >
           <span className='sr-only'>#{rank} </span>
           {name}
-        </a>
+        </Link>
         <div className='mt-0.5 flex items-center gap-2 text-xs text-muted-foreground'>
           <Platforms platforms={platforms} />
           {(is_free || price) && (

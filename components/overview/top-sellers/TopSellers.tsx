@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { gameDetailsPath } from "@/shared/utils";
 import { Panel, PanelTitle } from "@/components/ui/panel";
 import { getTopSellersData } from "./api";
 import Discount from "./components/Discount/Discount";
@@ -6,7 +8,6 @@ import Price from "./components/Price/Price";
 
 const FALLBACK_IMAGE = "/no-image.svg";
 const TOP_SELLERS_URL = "https://store.steampowered.com/search/?filter=topsellers";
-const storeUrl = (id: number) => `https://store.steampowered.com/app/${id}`;
 
 export default async function TopSellers() {
   const topSellers = await getTopSellersData();
@@ -45,10 +46,8 @@ export default async function TopSellers() {
               style={{ animationDelay: `${index * 35}ms` }}
             >
               <td className="py-2.5">
-                <a
-                  href={storeUrl(topSeller.id)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={gameDetailsPath(topSeller.id)}
                   tabIndex={-1}
                   aria-hidden="true"
                   className="relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]"
@@ -60,17 +59,15 @@ export default async function TopSellers() {
                     sizes="107px"
                     className="object-cover"
                   />
-                </a>
+                </Link>
               </td>
               <td className="py-2.5 pr-2 pl-3">
-                <a
-                  href={storeUrl(topSeller.id)}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={gameDetailsPath(topSeller.id)}
                   className="block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary"
                 >
                   {topSeller.name}
-                </a>
+                </Link>
               </td>
               <td className="py-2.5 text-right">
                 {!!topSeller.discount_percent && (

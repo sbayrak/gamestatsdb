@@ -57,10 +57,10 @@ describe("TopSellers", () => {
     expect(screen.getByAltText("Test Game")).toBeInTheDocument();
   });
 
-  it("renders link to Steam store for each game", async () => {
+  it("links each game to its details page", async () => {
     render(await TopSellers());
     const link = screen.getByRole("link", { name: /test game/i });
-    expect(link).toHaveAttribute("href", "https://store.steampowered.com/app/12345");
+    expect(link).toHaveAttribute("href", "/game/12345");
   });
 
   it("renders discount when game has discount", async () => {

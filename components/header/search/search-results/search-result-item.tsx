@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { gameDetailsPath } from "@/shared/utils";
 import { Monitor, Apple, Gamepad2, ChevronRight } from "lucide-react";
 
 export interface SteamApp {
@@ -17,7 +18,7 @@ interface SearchResultItemProps {
 export default function SearchResultItem({ app, onSelect }: SearchResultItemProps) {
   return (
     <Link
-      href={`/game/${app.id}`}
+      href={gameDetailsPath(app.id)}
       onClick={onSelect}
       className="group flex items-center gap-4 py-0 pr-4 transition-colors hover:bg-foreground/[0.05] active:bg-foreground/[0.08] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >

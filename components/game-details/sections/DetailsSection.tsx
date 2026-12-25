@@ -23,13 +23,19 @@ export async function DetailsSection({
   tags: NamedTag[];
 }) {
   const categoryNames = await getCategoryNames();
+  // Different category ids can share a display name (e.g. two "Steam
+  // Workshop" entries), so dedupe by name.
   const features = [
-    ...(item.categories?.supported_player_categoryids ?? []),
-    ...(item.categories?.feature_categoryids ?? []),
-    ...(item.categories?.controller_categoryids ?? []),
-  ]
-    .map((id) => categoryNames.get(id))
-    .filter((name): name is string => !!name);
+    ...new Set(
+      [
+        ...(item.categories?.supported_player_categoryids ?? []),
+        ...(item.categories?.feature_categoryids ?? []),
+        ...(item.categories?.controller_categoryids ?? []),
+      ]
+        .map((id) => categoryNames.get(id))
+        .filter((name): name is string => !!name),
+    ),
+  ];
   const platforms = [
     item.platforms?.windows && "Windows",
     item.platforms?.mac && "macOS",

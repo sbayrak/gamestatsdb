@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getSimilarGames, getStoreCards } from "../api";
 import { StoreItem } from "../types";
+import { gameDetailsPath } from "@/shared/utils";
 import { storeAssetUrl } from "../utils";
 import { cn } from "@/lib/utils";
 import { scoreTone } from "./KeyStats";
@@ -32,7 +33,7 @@ function GameCard({ item }: { item: StoreItem }) {
   return (
     <li>
       <Link
-        href={`/game/${item.id}`}
+        href={gameDetailsPath(item.id)}
         className="glow-card group flex h-full flex-col gap-2.5 rounded-lg border border-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <div className="relative aspect-[460/215] overflow-hidden rounded-md bg-muted">

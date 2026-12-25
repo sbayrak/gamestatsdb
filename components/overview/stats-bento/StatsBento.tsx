@@ -1,10 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Flame, TrendingUp, Users, BadgePercent } from "lucide-react";
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getTrendingGames } from "../trending/api";
 import { getSpecialsData } from "../top-sellers/api";
-import { steamAppDetailsUrl } from "../trending/utils";
+import { gameDetailsPath } from "@/shared/utils";
 import { biggestClimber, deepestDeal, totalPeak } from "./utils";
 
 const formatNumber = (n: number) => new Intl.NumberFormat("en-US").format(n);
@@ -35,17 +36,15 @@ function Tile({ href, label, icon, className, children }: TileProps) {
   );
 
   return href ? (
-    <a
+    <Link
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
       className={cn(
         classes,
         "focus-visible:outline-2 focus-visible:outline-ring",
       )}
     >
       {body}
-    </a>
+    </Link>
   ) : (
     <div className={classes}>{body}</div>
   );
@@ -119,10 +118,8 @@ export default async function StatsBento() {
       className="grid auto-rows-[minmax(8.5rem,auto)] grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
     >
       {/* Big tile: the #1 game, artwork as background. */}
-      <a
-        href={steamAppDetailsUrl(top.appid.toString())}
-        target="_blank"
-        rel="noopener noreferrer"
+      <Link
+        href={gameDetailsPath(top.appid)}
         className="glow-card group relative isolate flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-xl border border-border/60 bg-card p-5 focus-visible:outline-2 focus-visible:outline-ring sm:col-span-2 lg:row-span-2"
       >
         {top.header_image && (
@@ -154,7 +151,7 @@ export default async function StatsBento() {
             daily peak players
           </span>
         </p>
-      </a>
+      </Link>
 
       <Tile
         label="Players across the top 10"
@@ -176,7 +173,7 @@ export default async function StatsBento() {
         icon={<TrendingUp />}
         href={
           climber
-            ? steamAppDetailsUrl(climber.game.appid.toString())
+            ? gameDetailsPath(climber.game.appid)
             : undefined
         }
       >
@@ -203,7 +200,7 @@ export default async function StatsBento() {
         label="Deepest deal"
         icon={<BadgePercent />}
         href={
-          deal ? `https://store.steampowered.com/app/${deal.id}` : undefined
+          deal ? gameDetailsPath(deal.id) : undefined
         }
       >
         {deal ? (
