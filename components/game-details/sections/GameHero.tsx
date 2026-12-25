@@ -168,6 +168,23 @@ function PriceTag({
   );
 }
 
+/** Compact store link for the sticky section bar, visible while scrolling. */
+export function StickySteamLink({ appid }: { appid: number }) {
+  return (
+    <a
+      href={storePageUrl(appid)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <span className="sm:hidden">Steam</span>
+      <span className="hidden sm:inline">View on Steam</span>
+      <ExternalLink className="size-3.5" aria-hidden="true" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+}
+
 /** Price + CTA for small screens, where the hero has no room for them. */
 export function MobilePurchaseBar({ item }: { item: StoreItem }) {
   return (
