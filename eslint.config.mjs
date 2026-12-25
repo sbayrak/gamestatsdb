@@ -15,6 +15,9 @@ export default defineConfig([
     "next-env.d.ts",
     "coverage/**",
     "components/ui/**",
+    // Agent skills and tooling, not app code.
+    ".claude/**",
+    ".agents/**",
   ]),
   {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
