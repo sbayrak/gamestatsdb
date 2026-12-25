@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "apple-design": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "51f46a0bb090131ec3eaff35e66e931564d9064aaf053a0498e4667471627fee",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "5d580c32798bb449a667760551e4aeec8c257093",
+      "computedHash": "b36b619d5c1c8f445a7b82d76871a673e8a7062810d75e750583d2bae9c08b38",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
