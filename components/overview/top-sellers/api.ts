@@ -8,8 +8,9 @@ async function getFeaturedCategories(): Promise<
   FeaturedCategories | undefined
 > {
   try {
+    // Not stored; the pages are. See components/game-details/api.ts.
     const response = await fetch(FEATURED_CATEGORIES_URL, {
-      next: { revalidate: 3600 },
+      cache: "no-store",
     });
 
     if (!response.ok) throw new Error("error");
@@ -58,7 +59,7 @@ export async function getTopSellersData(): Promise<
   return;
 }
 
-/** Discounted games from the same (cached) featured-categories request. */
+/** Discounted games from the same featured-categories request. */
 export async function getSpecialsData(): Promise<
   Array<TopSellersItems> | undefined
 > {

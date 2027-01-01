@@ -23,7 +23,10 @@ export async function GET(request: Request) {
     }
 
     const data = await response.json();
-    return NextResponse.json(data);
+    // Shared by everyone who types the same search.
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": "public, max-age=0, s-maxage=3600" },
+    });
   } catch (error) {
     console.error("Steam search API error:", error);
     return NextResponse.json(

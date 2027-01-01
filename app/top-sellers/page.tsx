@@ -5,6 +5,7 @@ import { itemImage, PriceMeta, RankChange } from "@/components/lists/rows";
 import { itemListJsonLd, JsonLd, pageMetadata } from "@/shared/seo";
 import { gameDetailsPath } from "@/shared/utils";
 
+export const dynamic = "force-static";
 export const revalidate = 3600;
 
 const TITLE = "Steam Top Sellers This Week";

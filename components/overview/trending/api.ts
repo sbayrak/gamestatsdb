@@ -11,9 +11,8 @@ const FALLBACK_IMAGE = '/no-image.svg';
  */
 export async function getTrendingGames(limit = 10): Promise<Game[]> {
   try {
-    const res = await fetch(STEAM_MOST_PLAYED_API, {
-      next: { revalidate: 3600 },
-    });
+    // Not stored; the pages are. See components/game-details/api.ts.
+    const res = await fetch(STEAM_MOST_PLAYED_API, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
     const data: GetMostPlayedGames = await res.json();

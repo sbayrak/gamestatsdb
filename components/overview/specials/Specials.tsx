@@ -55,6 +55,7 @@ export default async function Specials() {
               >
                 <Link
                   href={gameDetailsPath(game.id, game.name)}
+                  prefetch={false}
                   className="glow-card group block rounded-lg border border-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <div className="relative overflow-hidden rounded-md">

@@ -51,10 +51,10 @@ function joinNames(names: string[]): string {
  * Meta description built from our own numbers rather than Steam's blurb,
  * which hundreds of other sites copy word for word.
  */
-export function gameDescription(item: StoreItem, players?: number): string {
+export function gameDescription(item: StoreItem, players?: number | null): string {
   const reviews = item.reviews?.summary_filtered;
   const parts = [
-    players !== undefined
+    players != null
       ? `${item.name} player count: ${formatNumber(players)} playing now on Steam.`
       : `${item.name} Steam stats.`,
     reviews?.review_count
@@ -193,7 +193,7 @@ export async function GameSummary({ item }: { item: StoreItem }) {
   const reviews = item.reviews?.summary_filtered;
 
   const sentences = [
-    players !== undefined &&
+    players != null &&
       `${item.name} has ${formatNumber(players)} ${players === 1 ? "player" : "players"} on Steam right now${
         chart
           ? `, ranking #${chart.rank} by concurrent players today (peak ${formatNumber(chart.peak_in_game)})`

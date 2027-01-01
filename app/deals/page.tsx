@@ -12,6 +12,7 @@ import { getSpecialsData } from "@/components/overview/top-sellers/api";
 import { itemListJsonLd, JsonLd, pageMetadata } from "@/shared/seo";
 import { gameDetailsPath } from "@/shared/utils";
 
+export const dynamic = "force-static";
 export const revalidate = 3600;
 
 const TITLE = "Best Steam Deals Today";

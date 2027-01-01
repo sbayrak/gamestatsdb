@@ -88,6 +88,7 @@ export function GameRankTable({ id, title, columns, rows }: GameRankTableProps) 
                 <td className="py-2.5">
                   <Link
                     href={href}
+                    prefetch={false}
                     tabIndex={-1}
                     aria-hidden="true"
                     className="relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]"
@@ -114,6 +115,7 @@ export function GameRankTable({ id, title, columns, rows }: GameRankTableProps) 
                 <td className="py-2.5 pr-2 pl-3">
                   <Link
                     href={href}
+                    prefetch={false}
                     className="block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary"
                   >
                     {row.rank !== undefined && (

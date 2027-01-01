@@ -37,8 +37,16 @@ import { cn } from "@/lib/utils";
 import { JsonLd, pageMetadata } from "@/shared/seo";
 import { gameDetailsPath, gameSlug } from "@/shared/utils";
 
-// Store data is cached per fetch (1h); the page itself can be ISR'd too.
-export const revalidate = 3600;
+// Game pages are built on first visit, then served from cache for a day.
+// Links to them set prefetch={false}: Next prefetches cached pages in full,
+// so one visit to a chart would build every game on it.
+export const dynamic = "force-static";
+export const revalidate = 86400;
+
+/** Without this, even when empty, Next renders the page on every request. */
+export function generateStaticParams() {
+  return [];
+}
 
 interface GamePageProps {
   /** `slug` is the optional name part: /game/730/counter-strike-2. */
@@ -113,7 +121,7 @@ export default async function GamePage({ params }: GamePageProps) {
   const item = await loadGame(params);
   const appid = item.id;
   const tags = nameTags(item, await getTagNames(), 15);
-  const hasDlc = !!item.extra_details?.dlc_for_purchase?.dlc.length;
+  const hasDlc = !!item.extra_details?.dlc_for_purchase?.dlc?.length;
   const path = gameDetailsPath(appid, item.name);
 
   const nav: SectionNavItem[] = [
