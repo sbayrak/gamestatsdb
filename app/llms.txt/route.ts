@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   const body = `# ${SITE_NAME}
 
-> ${SITE_NAME} shows live statistics for games on Steam: current player counts, Steam's most played and top-selling games, popular games on sale, user review scores, achievements with global unlock rates, Steam Deck compatibility and system requirements. All data comes from Steam's public APIs; charts refresh hourly and player counts every few minutes. ${SITE_NAME} is independent and not affiliated with Valve.
+> ${SITE_NAME} shows live statistics for games on Steam: current player counts, Steam's most played and top-selling games, popular games on sale, user review scores, achievements with global unlock rates, Steam Deck compatibility and system requirements. All data comes from Steam's public APIs; charts refresh hourly, game pages daily, and the player count shown on a game page every few minutes. ${SITE_NAME} is independent and not affiliated with Valve.
 
 ## Charts
 

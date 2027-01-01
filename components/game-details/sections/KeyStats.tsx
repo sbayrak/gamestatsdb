@@ -3,7 +3,8 @@ import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { getConcurrentRank, getCurrentPlayers } from "../api";
 import { DeckCompat, DeckCompatCategory, StoreItem } from "../types";
-import { DECK_LABELS, formatCompact, formatNumber } from "../utils";
+import { LivePlayers } from "./LivePlayers";
+import { DECK_LABELS, formatCompact } from "../utils";
 
 /** Green / amber / red by score, matching how Steam colors review labels. */
 export function scoreTone(percent: number, good = 70, mixed = 40) {
@@ -102,7 +103,8 @@ export async function KeyStats({ item }: { item: StoreItem }) {
             : "Live from Steam"
         }
       >
-        {players !== undefined ? formatNumber(players) : "–"}
+        {/* null: Steam has no count for this app, so don't ask again. */}
+        {players === null ? "–" : <LivePlayers appid={item.id} initial={players} />}
       </Stat>
 
       <Stat

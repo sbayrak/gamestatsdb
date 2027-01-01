@@ -47,6 +47,7 @@ export default async function TopSellers() {
               <td className="py-2.5">
                 <Link
                   href={gameDetailsPath(topSeller.id, topSeller.name)}
+                  prefetch={false}
                   tabIndex={-1}
                   aria-hidden="true"
                   className="relative block aspect-[460/215] w-[72px] overflow-hidden rounded-md bg-muted sm:w-[107px]"
@@ -63,6 +64,7 @@ export default async function TopSellers() {
               <td className="py-2.5 pr-2 pl-3">
                 <Link
                   href={gameDetailsPath(topSeller.id, topSeller.name)}
+                  prefetch={false}
                   className="block truncate font-medium text-foreground transition-colors hover:text-primary focus-visible:text-primary"
                 >
                   {topSeller.name}

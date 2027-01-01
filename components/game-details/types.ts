@@ -117,8 +117,9 @@ export interface StoreExtraDetails {
   metacritic?: { score: number; url: string };
   system_requirements?: { platforms: StoreRequirementsPlatform[] };
   dlc_for_purchase?: {
-    dlc: Array<{ appid: number; packageid?: number }>;
-    dlc_count: number;
+    /** Missing on DLC packs, which only have `dependencies`. */
+    dlc?: Array<{ appid: number; packageid?: number }>;
+    dlc_count?: number;
     formatted_total_price?: string;
   };
   links_and_info?: {

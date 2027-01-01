@@ -10,6 +10,7 @@ import { absoluteUrl, SITE_URL } from "@/shared/constants/site";
 import { gameDetailsPath } from "@/shared/utils";
 
 // Rebuilt hourly, like the charts it lists.
+export const dynamic = "force-static";
 export const revalidate = 3600;
 
 /** Steam store app type for demos: thin pages that shouldn't be indexed. */
@@ -33,8 +34,9 @@ const STATIC_PAGES: Array<{
 /**
  * Popular games only: most played, most concurrent, top sellers and specials
  * (about 250 games). Steam has 150k+ apps, mostly DLC, demos and tools;
- * listing them all would flood Google with thin pages. Other games are
- * still found through the "Similar games" links on these pages.
+ * listing them all would flood Google with thin pages, and crawling them all
+ * would use up the hosting plan. "Similar games" and DLC links are nofollow
+ * for the same reason.
  */
 async function popularGames(): Promise<Map<number, string>> {
   const [mostPlayed, topSellers, specials, concurrent] = await Promise.all([

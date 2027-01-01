@@ -38,6 +38,7 @@ function Tile({ href, label, icon, className, children }: TileProps) {
   return href ? (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         classes,
         "focus-visible:outline-2 focus-visible:outline-ring",
@@ -120,6 +121,7 @@ export default async function StatsBento() {
       {/* Big tile: the #1 game, artwork as background. */}
       <Link
         href={gameDetailsPath(top.appid, top.name)}
+        prefetch={false}
         className="glow-card group relative isolate flex min-h-[15rem] flex-col justify-end overflow-hidden rounded-xl border border-border/60 bg-card p-5 focus-visible:outline-2 focus-visible:outline-ring sm:col-span-2 lg:row-span-2"
       >
         {top.header_image && (

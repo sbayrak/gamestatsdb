@@ -8,6 +8,9 @@ import {
 import { SITE_DESCRIPTION, SITE_NAME } from "@/shared/constants/site";
 import { JsonLd, pageMetadata, siteJsonLd } from "@/shared/seo";
 
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
 export const metadata = pageMetadata({
   title: `${SITE_NAME}: Live Steam Stats, Player Counts & Charts`,
   description: SITE_DESCRIPTION,

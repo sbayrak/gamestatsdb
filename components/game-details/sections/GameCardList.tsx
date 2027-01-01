@@ -24,6 +24,11 @@ function CardPrice({ item }: { item: StoreItem }) {
   );
 }
 
+/**
+ * `nofollow`: every card leads to a page with more cards, so crawlers could
+ * walk from the sitemap's games into Steam's 150k+ apps and DLC, each one a
+ * page to build. Popular games are in the sitemap and charts anyway.
+ */
 function GameCard({ item }: { item: StoreItem }) {
   const image =
     storeAssetUrl(item.assets, "header") ??
@@ -34,6 +39,8 @@ function GameCard({ item }: { item: StoreItem }) {
     <li>
       <Link
         href={gameDetailsPath(item.id, item.name)}
+        prefetch={false}
+        rel="nofollow"
         className="glow-card group flex h-full flex-col gap-2.5 rounded-lg border border-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <div className="relative aspect-[460/215] overflow-hidden rounded-md bg-muted">
@@ -82,7 +89,7 @@ function CardGrid({ items }: { items: StoreItem[] }) {
 
 export async function DlcSection({ item }: { item: StoreItem }) {
   const dlc = item.extra_details?.dlc_for_purchase;
-  if (!dlc?.dlc.length) return null;
+  if (!dlc?.dlc?.length) return null;
 
   const cards = await getStoreCards(dlc.dlc.map((d) => d.appid));
 
@@ -92,7 +99,7 @@ export async function DlcSection({ item }: { item: StoreItem }) {
       title="DLC"
       aside={
         <span className="num">
-          {dlc.dlc_count} items
+          {dlc.dlc_count ?? dlc.dlc.length} items
           {dlc.formatted_total_price && ` · ${dlc.formatted_total_price} total`}
         </span>
       }
