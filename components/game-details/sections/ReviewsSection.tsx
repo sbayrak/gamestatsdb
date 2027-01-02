@@ -1,8 +1,7 @@
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getReviewHistogram, getReviews } from "../api";
+import type { GamePageData } from "../api";
 import { ReviewHistoryChart, ReviewPoint } from "../charts/ReviewHistoryChart";
-import { StoreItem } from "../types";
 import {
   formatCompact,
   formatDate,
@@ -43,11 +42,11 @@ function ScoreBlock({
 }
 
 /** Review history chart, score summary, press quotes and helpful reviews. */
-export async function ReviewsSection({ item }: { item: StoreItem }) {
-  const [histogram, reviews] = await Promise.all([
-    getReviewHistogram(item.id),
-    getReviews(item.id),
-  ]);
+export function ReviewsSection({
+  item,
+  histogram,
+  reviews,
+}: Pick<GamePageData, "item" | "histogram" | "reviews">) {
   const summary = item.reviews?.summary_filtered;
   const recent = histogram?.recent ?? [];
   const recentPercent = positivePercent(recent);

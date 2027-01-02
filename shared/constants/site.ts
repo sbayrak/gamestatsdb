@@ -7,10 +7,10 @@ export const SITE_URL = (
 export const SITE_NAME = "GamestatsDB";
 
 export const SITE_DESCRIPTION =
-  "Live Steam stats: player counts, most played games, top sellers, deals, reviews and achievements for every game on Steam, refreshed hourly.";
+  "Live Steam stats: player counts, most played games, top sellers, deals, reviews and achievements for every game on Steam, refreshed all day.";
 
-/** Default social share image (1200x630), served by app/og/route.tsx. */
-export const DEFAULT_OG_IMAGE = "/og";
+/** Default social share image (1200x630), served by app/og.png/route.tsx. */
+export const DEFAULT_OG_IMAGE = "/og.png";
 
 /** Absolute URL for a site path ("/most-played" -> "https://…/most-played"). */
 export function absoluteUrl(path = "/"): string {

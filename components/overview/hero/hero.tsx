@@ -27,7 +27,7 @@ export default function Hero() {
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-foreground/85 sm:text-lg">
             GamestatsDB tracks what Steam is playing and buying right now: most
             played games, top sellers and the best current deals, refreshed
-            every hour.
+            every few hours.
           </p>
           <p className="mt-2 text-base text-muted-foreground sm:text-lg">
             Search for{" "}

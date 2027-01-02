@@ -1,11 +1,13 @@
-import { getCurrentPlayers, getGameStoreItem } from "./api";
+import {
+  forgetSteamAnswers,
+  getCurrentPlayers,
+  getGameStoreItem,
+  loadFromWorker,
+  loadGamePage,
+} from "./api";
+import { steamUrls } from "./steam-urls";
 
-const mockRetryPageSoon = jest.fn();
-jest.mock("next/cache", () => ({
-  unstable_cache: () => () => mockRetryPageSoon(),
-}));
-
-function mockSteam(status: number, body: unknown = {}) {
+function mockFetch(status: number, body: unknown = {}) {
   const fetchMock = jest.fn().mockResolvedValue({
     ok: status >= 200 && status < 300,
     status,
@@ -20,6 +22,7 @@ describe("game details api", () => {
   let logged: jest.SpyInstance;
 
   beforeEach(() => {
+    forgetSteamAnswers();
     logged = jest.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -29,43 +32,55 @@ describe("game details api", () => {
   });
 
   describe("player counts", () => {
-    it("returns the count", async () => {
-      mockSteam(200, { response: { result: 1, player_count: 42 } });
+    it("returns the count and asks Steam once", async () => {
+      const fetchMock = mockFetch(200, { response: { result: 1, player_count: 42 } });
       expect(await getCurrentPlayers(730)).toBe(42);
+      expect(await getCurrentPlayers(730)).toBe(42);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it("treats a 404 as 'no count', not as a failure", async () => {
-      mockSteam(404);
+      const fetchMock = mockFetch(404);
       expect(await getCurrentPlayers(1422450)).toBeNull();
       expect(logged).not.toHaveBeenCalled();
-      expect(mockRetryPageSoon).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it("reports other errors and rebuilds the page sooner", async () => {
-      mockSteam(500);
+    it("retries other errors, then reports them", async () => {
+      const fetchMock = mockFetch(500);
       expect(await getCurrentPlayers(730)).toBeUndefined();
-      expect(logged).toHaveBeenCalled();
-      expect(mockRetryPageSoon).toHaveBeenCalled();
-    });
-
-    it("never stores the response and gives up on a hanging request", async () => {
-      const fetchMock = mockSteam(200, { response: { result: 1, player_count: 1 } });
-      await getCurrentPlayers(730);
-      const [, init] = fetchMock.mock.calls[0];
-      expect(init.cache).toBe("no-store");
-      expect(init.signal).toBeInstanceOf(AbortSignal);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(logged).toHaveBeenCalledTimes(1);
     });
   });
 
   describe("getGameStoreItem", () => {
     it("returns undefined for an app that doesn't exist", async () => {
-      mockSteam(200, { response: { store_items: [{ id: 1, success: 15 }] } });
+      mockFetch(200, { response: { store_items: [{ id: 1, success: 15 }] } });
       expect(await getGameStoreItem(1)).toBeUndefined();
     });
 
-    it("throws when Steam fails, so no 'not found' page gets cached", async () => {
-      mockSteam(503);
+    it("throws when Steam fails, which stops the build", async () => {
+      mockFetch(503);
       await expect(getGameStoreItem(730)).rejects.toThrow("unavailable for 730");
     });
+  });
+
+  it("builds a page from the Worker's single answer", async () => {
+    const item = { id: 10, name: "Game", success: 1 };
+    mockFetch(200, [
+      [steamUrls.storeItem(10), 200, { response: { store_items: [item] } }],
+      [steamUrls.players(10), 404, null],
+    ]);
+    await loadFromWorker(10);
+
+    const rest = mockFetch(500);
+    const page = await loadGamePage(10);
+    expect(page?.item.name).toBe("Game");
+    expect(page?.players).toBeNull();
+    expect(page?.similar).toEqual([]);
+    const asked = rest.mock.calls.map(([url]) => url);
+    expect(asked).not.toContain(steamUrls.storeItem(10));
+    expect(asked).not.toContain(steamUrls.players(10));
   });
 });

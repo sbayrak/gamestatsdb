@@ -1,4 +1,4 @@
-import { getStoreListItems } from '@/components/game-details/api';
+import { getStoreListItems, steamJson } from '@/components/game-details/api';
 import { storeAssetUrl } from '@/components/game-details/utils';
 import { STEAM_MOST_PLAYED_API } from '@/shared/constants/api';
 import { Game, GetMostPlayedGames } from './types';
@@ -11,11 +11,8 @@ const FALLBACK_IMAGE = '/no-image.svg';
  */
 export async function getTrendingGames(limit = 10): Promise<Game[]> {
   try {
-    // Not stored; the pages are. See components/game-details/api.ts.
-    const res = await fetch(STEAM_MOST_PLAYED_API, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const data: GetMostPlayedGames = await res.json();
+    const data = await steamJson<GetMostPlayedGames>(STEAM_MOST_PLAYED_API);
+    if (!data) return [];
     const ranks = data.response.ranks.slice(0, limit);
     const items = new Map(
       (await getStoreListItems(ranks.map((r) => r.appid))).map((item) => [

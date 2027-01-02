@@ -1,12 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import { getNews } from "../api";
+import type { GamePageData } from "../api";
 import { formatDate, plainText } from "../utils";
 import { EmptyState, Section } from "./Section";
 
 /** Latest official announcements and patch notes. */
-export async function NewsSection({ appid }: { appid: number }) {
-  const news = await getNews(appid, 6);
-
+export function NewsSection({ news }: Pick<GamePageData, "news">) {
   return (
     <Section id="news" title="News & updates" aside="Official announcements">
       {news.length === 0 ? (

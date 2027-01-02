@@ -1,36 +1,40 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
+
+/** `pnpm dev:api` runs the Worker here, for live counts and search in dev. */
+const LOCAL_WORKER = 'http://localhost:8787';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactStrictMode: true,
   // Put <title>, description and canonical in <head> for every visitor
   // instead of streaming them into <body>. Crawlers that don't run JS
-  // (ChatGPT search, Perplexity, Lighthouse) only read <head>. Game pages
-  // already wait for the same Steam data, so this costs no time.
+  // (ChatGPT search, Perplexity, Lighthouse) only read <head>.
   htmlLimitedBots: /.*/,
   images: {
-    // Serve images straight from their source instead of through Vercel's
-    // optimizer. Nearly all of them are Steam CDN JPGs that are already
-    // compressed, and optimizing thousands of game pages' screenshots and
-    // icons blew through the Hobby plan's image cache-write limit.
+    // Images come straight from Steam's CDN, already compressed. Static
+    // hosting has no image optimizer.
     unoptimized: true,
-    // domains: ['shared.akamai.steamstatic.com'],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'shared.akamai.steamstatic.com',
-        port: '',
-        pathname: '/store_item_assets/**',
-      },
-      {
-        // Achievement icons
-        protocol: 'https',
-        hostname: 'cdn.akamai.steamstatic.com',
-        port: '',
-        pathname: '/steamcommunity/public/images/apps/**',
-      },
-    ],
+  },
+  experimental: {
+    // Each game page needs about 14 Steam requests. Building a few pages at
+    // a time keeps Steam from rate limiting the build.
+    cpus: 2,
+    staticGenerationMaxConcurrency: 4,
   },
 };
 
-export default nextConfig;
+/**
+ * Production builds are plain files in out/, served by Cloudflare for free
+ * and without limits. `next dev` renders any game on the fly instead.
+ */
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_DEVELOPMENT_SERVER) {
+    return { ...nextConfig, output: 'export' };
+  }
+  return {
+    ...nextConfig,
+    rewrites: async () => [
+      { source: '/api/:path*', destination: `${LOCAL_WORKER}/api/:path*` },
+    ],
+  };
+}

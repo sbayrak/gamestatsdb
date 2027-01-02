@@ -14,7 +14,7 @@ describe('pageMetadata', () => {
       title: 'Deals | GamestatsDB',
       url: '/deals',
       siteName: 'GamestatsDB',
-      images: [{ url: '/og', width: 1200, height: 630 }],
+      images: [{ url: '/og.png', width: 1200, height: 630 }],
     });
     expect(meta.twitter).toMatchObject({ card: 'summary_large_image' });
   });

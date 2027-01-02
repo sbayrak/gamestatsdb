@@ -6,14 +6,13 @@ import { itemListJsonLd, JsonLd, pageMetadata } from "@/shared/seo";
 import { gameDetailsPath } from "@/shared/utils";
 
 export const dynamic = "force-static";
-export const revalidate = 3600;
 
 const TITLE = "Most Played Steam Games Right Now";
 
 export const metadata = pageMetadata({
   title: "Most Played Steam Games Today: Top 100",
   description:
-    "The 100 most played games on Steam today, with each game's daily peak players, last week's rank, platforms and price. Updated every hour.",
+    "The 100 most played games on Steam today, with each game's daily peak players, last week's rank, platforms and price. Updated every few hours.",
   path: "/most-played",
 });
 

@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "gamestatsdb",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  // gamestatsdb.com without www redirects here (a rule in the Cloudflare zone).
+  "routes": [{ "pattern": "www.gamestatsdb.com", "custom_domain": true }],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    "html_handling": "drop-trailing-slash",
+    // 404.html also loads the games that have no static page. It must be
+    // served without running the Worker, so crawlers can't use up its daily
+    // allowance: listing the API here keeps everything else away from it.
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Rebuilds the site every 3 hours (at :17, away from the busy full hour).
+  "triggers": { "crons": ["17 */3 * * *"] },
+  "observability": { "enabled": true }
+}

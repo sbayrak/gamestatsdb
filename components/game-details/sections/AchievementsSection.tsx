@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { getAchievements } from "../api";
 import { Achievement } from "../types";
 import { achievementIconUrl, Rarity, RARITY_LABELS, rarityOf } from "../utils";
 import { EmptyState, Section } from "./Section";
@@ -50,9 +49,13 @@ function AchievementRow({ appid, achievement }: { appid: number; achievement: Ac
 }
 
 /** Rarity breakdown + achievements sorted rarest first. */
-export async function AchievementsSection({ appid }: { appid: number }) {
-  const achievements = await getAchievements(appid);
-
+export function AchievementsSection({
+  appid,
+  achievements,
+}: {
+  appid: number;
+  achievements: Achievement[];
+}) {
   if (achievements.length === 0) {
     return (
       <Section id="achievements" title="Achievements">

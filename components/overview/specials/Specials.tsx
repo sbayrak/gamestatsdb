@@ -24,7 +24,7 @@ export default async function Specials() {
 
   if (!specials?.length) return null;
 
-  // Read the clock once per render (server-side, revalidated hourly).
+  // Read the clock once per render (at build time).
   const now = new Date();
 
   return (

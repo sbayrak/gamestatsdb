@@ -1,8 +1,8 @@
 import { Check, CircleHelp, Info, X } from "lucide-react";
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { getConcurrentRank, getCurrentPlayers } from "../api";
-import { DeckCompat, DeckCompatCategory, StoreItem } from "../types";
+import type { GamePageData } from "../api";
+import { DeckCompat, DeckCompatCategory } from "../types";
 import { LivePlayers } from "./LivePlayers";
 import { DECK_LABELS, formatCompact } from "../utils";
 
@@ -72,11 +72,11 @@ export function KeyStatsSkeleton() {
 }
 
 /** Stats strip that overlaps the hero's bottom edge. */
-export async function KeyStats({ item }: { item: StoreItem }) {
-  const [players, chart] = await Promise.all([
-    getCurrentPlayers(item.id),
-    getConcurrentRank(item.id),
-  ]);
+export function KeyStats({
+  item,
+  players,
+  chart,
+}: Pick<GamePageData, "item" | "players" | "chart">) {
   const reviews = item.reviews?.summary_filtered;
   const metacritic = item.extra_details?.metacritic;
   const achievementCount = item.extra_details?.links_and_info?.achievement_count;
