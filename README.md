@@ -29,8 +29,13 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The site is plain files on Cloudflare Workers (`wrangler.jsonc`), which serves them for free and without limits.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `pnpm build` writes every page to `out/`: the charts, plus a page for each of the ~160 games in them. It fails if Steam's data is incomplete, so a bad build never goes live.
+- `worker/index.ts` answers `/api/*` (live player counts, search, games without a page). Free for 100,000 requests a day; if that runs out, pages keep working without live counts and search.
+- Any other game loads in the browser through `404.html` (`components/game-details/MissingPage.tsx`).
+- Every 3 hours the Worker calls a deploy hook, which rebuilds the site. The hook's address is the secret `DEPLOY_HOOK_URL`.
+
+`pnpm preview` serves `out/` and the Worker locally. With `pnpm dev`, run `pnpm dev:api` next to it for live counts and search.

@@ -2,10 +2,8 @@ import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/shared/constants/site";
 
 /**
- * Crawlers that collect whole sites for AI training or SEO databases. Game
- * pages link to each other across Steam's 150k+ apps, and every new one costs
- * build time; in December 2026 that used up the hosting plan. Search engines
- * and AI search (Googlebot, Bingbot, OAI-SearchBot, Claude-SearchBot,
+ * Crawlers that collect whole sites for AI training or SEO databases. Search
+ * engines and AI search (Googlebot, Bingbot, OAI-SearchBot, Claude-SearchBot,
  * PerplexityBot) are not listed, so they can still read game pages.
  */
 const BULK_CRAWLERS = [
@@ -26,6 +24,8 @@ const BULK_CRAWLERS = [
   "BLEXBot",
   "Barkrowler",
 ];
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {

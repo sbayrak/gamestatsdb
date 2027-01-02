@@ -1,15 +1,15 @@
-import { unstable_cache } from "next/cache";
-import { cache } from "react";
+/* global process -- NODE_ENV is inlined by Next */
+import { SteamAnswer, steamUrls } from "./steam-urls";
 import {
   AppReviewsResponse,
+  ConcurrentChartResponse,
+  CurrentPlayersResponse,
   DeckReportResponse,
   FrameRateResponse,
   GameAchievementsResponse,
   GetItemsResponse,
   GetStoreCategoriesResponse,
   GetTagListResponse,
-  ConcurrentChartResponse,
-  CurrentPlayersResponse,
   MoreLikeThisResponse,
   NewsResponse,
   ReviewHistogramResponse,
@@ -19,123 +19,99 @@ import {
 } from "./types";
 
 /**
- * Data layer for /game/[appid]. Every endpoint here works without a Steam
- * Web API key. Each helper returns `undefined` on failure so one slow or
- * broken endpoint never takes the whole page down. The one exception is
- * getGameStoreItem: without it there is no page to show.
- */
-
-const STEAM_API = "https://api.steampowered.com";
-const STEAM_STORE = "https://store.steampowered.com";
-
-// Same region as the rest of the site (overview uses cc=de).
-export const STEAM_COUNTRY = "DE";
-export const STEAM_LANGUAGE = "english";
-
-const STORE_CONTEXT = {
-  language: STEAM_LANGUAGE,
-  country_code: STEAM_COUNTRY,
-};
-
-/**
- * Steam responses are never stored (`no-store`): the finished pages are
- * cached instead, and the Hobby plan limits stored responses to 200k units a
- * month, which the hourly charts alone would nearly use up.
+ * Steam data for the pages. Runs in two places:
+ *  - at build time, when the charts and popular games become static files;
+ *  - in the browser, for every other game. Steam doesn't allow requests from
+ *    other sites' pages, so loadFromWorker() fetches the same answers through
+ *    our Worker first and everything below reads those.
  *
- * So every page that reads from here must export `dynamic = "force-static"`
- * and `revalidate`. Without them it renders, and calls Steam, on every visit
- * (app/caching.test.ts checks this).
+ * Helpers return `undefined` or an empty list on failure, so one broken
+ * endpoint never takes a page down. The exception is getGameStoreItem:
+ * without it there is no page to show.
  */
+
+interface SteamResult {
+  /** Missing when Steam didn't answer at all. */
+  status?: number;
+  body?: unknown;
+}
+
 const TIMEOUT_MS = 10_000;
 
-/** Seconds until a page built while a Steam endpoint failed is rebuilt. */
-const RETRY_AFTER = 3600;
+/** A failed build request is tried again after each of these delays. */
+const RETRY_DELAYS_MS = process.env.NODE_ENV === "test" ? [0, 0] : [1_000, 5_000];
 
-/**
- * Shortens the cache window of the page being rendered, so a page built
- * during a Steam outage is rebuilt soon instead of showing gaps all day.
- */
-const retryPageSoon = unstable_cache(async () => true, ["retry-page-soon"], {
-  revalidate: RETRY_AFTER,
-});
+/** One answer per URL. Builds are short-lived; this only matters in dev. */
+const KEEP_MS = 60 * 60 * 1000;
+const answers = new Map<string, { at: number; result: Promise<SteamResult> }>();
 
-/**
- * One request per URL and render, however many sections ask for it. Set
- * `allow404` for endpoints where a 404 is an answer rather than a failure.
- */
-const steamRequest = cache(
-  async (
-    url: string,
-    allow404 = false,
-  ): Promise<{ status?: number; body?: unknown }> => {
-    let status: number | undefined;
+/** For tests: forget everything Steam has answered. */
+export function forgetSteamAnswers() {
+  answers.clear();
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function requestSteam(url: string): Promise<SteamResult> {
+  let status: number | undefined;
+  for (let attempt = 0; ; attempt++) {
     try {
       const res = await fetch(url, {
-        cache: "no-store",
+        // Lets the build's processes share answers, so every page shows the
+        // same snapshot. scripts/clear-steam-data.mjs empties it per build.
+        next: { revalidate: KEEP_MS / 1000 },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       status = res.status;
-      if (status === 404 && allow404) return { status };
+      // Steam's way of saying "nothing for this app"; asking again won't help.
+      if (status === 404) return { status };
       if (!res.ok) throw new Error(`HTTP ${status}`);
       return { status, body: await res.json() };
     } catch (error) {
-      console.error(`Steam request failed: ${url.split("?")[0]}`, error);
-      await retryPageSoon();
-      return { status };
+      if (attempt >= RETRY_DELAYS_MS.length) {
+        console.error(`Steam request failed: ${url.split("?")[0]}`, error);
+        return { status };
+      }
+      await wait(RETRY_DELAYS_MS[attempt]);
     }
-  },
-);
+  }
+}
 
-async function steamJson<T>(url: string): Promise<T | undefined> {
+function steamRequest(url: string): Promise<SteamResult> {
+  const known = answers.get(url);
+  if (known && Date.now() - known.at < KEEP_MS) return known.result;
+  // Browsers can't reach Steam: what the Worker didn't send stays unknown.
+  if (typeof window !== "undefined" && process.env.NODE_ENV !== "test") {
+    return Promise.resolve({});
+  }
+  const result = requestSteam(url);
+  answers.set(url, { at: Date.now(), result });
+  return result;
+}
+
+export async function steamJson<T>(url: string): Promise<T | undefined> {
   return (await steamRequest(url)).body as T | undefined;
 }
 
-/** `Service` interfaces take their arguments as URL-encoded `input_json`. */
-function serviceUrl(path: string, input: unknown): string {
-  return `${STEAM_API}/${path}?input_json=${encodeURIComponent(
-    JSON.stringify(input),
-  )}`;
+/** In the browser: gets one game's Steam answers in a single request. */
+export async function loadFromWorker(appid: number): Promise<void> {
+  const res = await fetch(`/api/game/${appid}`);
+  if (!res.ok) throw new Error(`Failed to load game ${appid}`);
+  for (const [url, status, body] of (await res.json()) as SteamAnswer[]) {
+    answers.set(url, {
+      at: Date.now(),
+      result: Promise.resolve(body == null ? { status } : { status, body }),
+    });
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Store items
 // ---------------------------------------------------------------------------
 
-const FULL_DATA_REQUEST = {
-  include_assets: true,
-  include_release: true,
-  include_platforms: true,
-  include_all_purchase_options: true,
-  include_screenshots: true,
-  include_trailers: true,
-  include_ratings: true,
-  include_tag_count: 20,
-  include_reviews: true,
-  include_basic_info: true,
-  include_supported_languages: true,
-  include_extra_details: true,
-};
-
-const CARD_DATA_REQUEST = {
-  include_assets: true,
-  include_reviews: true,
-  include_release: true,
-  include_all_purchase_options: true,
-};
-
-/** Visible items for these apps, or `undefined` when Steam didn't answer. */
-async function fetchStoreItems(
-  appids: number[],
-  dataRequest: object,
-): Promise<StoreItem[] | undefined> {
-  if (!appids.length) return [];
-  const data = await steamJson<GetItemsResponse>(
-    serviceUrl("IStoreBrowseService/GetItems/v1/", {
-      ids: appids.map((appid) => ({ appid })),
-      context: STORE_CONTEXT,
-      data_request: dataRequest,
-    }),
-  );
+/** Visible items, or `undefined` when Steam didn't answer. */
+async function fetchStoreItems(url: string): Promise<StoreItem[] | undefined> {
+  const data = await steamJson<GetItemsResponse>(url);
   if (!data) return;
   return (data.response.store_items ?? []).filter(
     (item) => item.success === 1 && item.visible !== false,
@@ -144,27 +120,22 @@ async function fetchStoreItems(
 
 /**
  * Everything the store knows about one app; `undefined` if there is no such
- * app. Cached per request. Throws when Steam doesn't answer: pages are
- * cached, and a brief outage must not be stored as "game not found".
+ * app. Throws when Steam doesn't answer, which stops the build: the version
+ * that is already online is better than one with games missing.
  */
-export const getGameStoreItem = cache(
-  async (appid: number): Promise<StoreItem | undefined> => {
-    const items = await fetchStoreItems([appid], FULL_DATA_REQUEST);
-    if (!items) throw new Error(`Steam store data unavailable for ${appid}`);
-    return items[0];
-  },
-);
+export async function getGameStoreItem(
+  appid: number,
+): Promise<StoreItem | undefined> {
+  const items = await fetchStoreItems(steamUrls.storeItem(appid));
+  if (!items) throw new Error(`Steam store data unavailable for ${appid}`);
+  return items[0];
+}
 
 /** Lightweight cards (name, art, reviews) for DLC and similar-game lists. */
 export async function getStoreCards(appids: number[]): Promise<StoreItem[]> {
-  return (await fetchStoreItems(appids, CARD_DATA_REQUEST)) ?? [];
+  if (!appids.length) return [];
+  return (await fetchStoreItems(steamUrls.storeCards(appids))) ?? [];
 }
-
-/** What ranked lists show per row: art, price, platforms, reviews. */
-export const LIST_DATA_REQUEST = {
-  ...CARD_DATA_REQUEST,
-  include_platforms: true,
-};
 
 /**
  * Rows for ranked lists (most played, sitemap). One request per 100 apps
@@ -173,55 +144,38 @@ export const LIST_DATA_REQUEST = {
 export async function getStoreListItems(
   appids: number[],
 ): Promise<StoreItem[]> {
-  const chunks: number[][] = [];
+  const urls: string[] = [];
   for (let i = 0; i < appids.length; i += 100) {
-    chunks.push(appids.slice(i, i + 100));
+    urls.push(steamUrls.storeListItems(appids.slice(i, i + 100)));
   }
-  const results = await Promise.all(
-    chunks.map((chunk) => fetchStoreItems(chunk, LIST_DATA_REQUEST)),
-  );
+  const results = await Promise.all(urls.map(fetchStoreItems));
   return results.flatMap((items) => items ?? []);
 }
 
-export async function getSimilarGames(
-  appid: number,
-  count = 12,
-): Promise<StoreItem[]> {
+export async function getSimilarGames(appid: number): Promise<StoreItem[]> {
   const data = await steamJson<MoreLikeThisResponse>(
-    serviceUrl("IStoreQueryService/MoreLikeThis/v1/", {
-      item_id: { appid },
-      count,
-      context: STORE_CONTEXT,
-    }),
+    steamUrls.similarGames(appid),
   );
-  const ids = (data?.response.ids ?? []).map((id) => id.appid);
-  return getStoreCards(ids);
+  return getStoreCards((data?.response.ids ?? []).map((id) => id.appid));
 }
 
 // ---------------------------------------------------------------------------
 // Lookup tables (shared across all games)
 // ---------------------------------------------------------------------------
 
-export const getTagNames = cache(async (): Promise<Map<number, string>> => {
-  const data = await steamJson<GetTagListResponse>(
-    `${STEAM_API}/IStoreService/GetTagList/v1/?language=${STEAM_LANGUAGE}`,
-  );
+export async function getTagNames(): Promise<Map<number, string>> {
+  const data = await steamJson<GetTagListResponse>(steamUrls.tagNames());
   return new Map((data?.response.tags ?? []).map((t) => [t.tagid, t.name]));
-});
+}
 
-export const getCategoryNames = cache(
-  async (): Promise<Map<number, string>> => {
-    const data = await steamJson<GetStoreCategoriesResponse>(
-      `${STEAM_API}/IStoreBrowseService/GetStoreCategories/v1/?language=${STEAM_LANGUAGE}`,
-    );
-    return new Map(
-      (data?.response.categories ?? []).map((c) => [
-        c.categoryid,
-        c.display_name,
-      ]),
-    );
-  },
-);
+export async function getCategoryNames(): Promise<Map<number, string>> {
+  const data = await steamJson<GetStoreCategoriesResponse>(
+    steamUrls.categoryNames(),
+  );
+  return new Map(
+    (data?.response.categories ?? []).map((c) => [c.categoryid, c.display_name]),
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Stats
@@ -235,10 +189,7 @@ export const getCategoryNames = cache(
 export async function getCurrentPlayers(
   appid: number,
 ): Promise<number | null | undefined> {
-  const { status, body } = await steamRequest(
-    `${STEAM_API}/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=${appid}`,
-    true,
-  );
+  const { status, body } = await steamRequest(steamUrls.players(appid));
   if (status === 404) return null;
   if (!body) return;
   const { response } = body as CurrentPlayersResponse;
@@ -257,39 +208,36 @@ export async function getConcurrentRank(appid: number) {
 /** Names, descriptions, icons and global unlock % in one keyless call. */
 export async function getAchievements(appid: number) {
   const data = await steamJson<GameAchievementsResponse>(
-    `${STEAM_API}/IPlayerService/GetGameAchievements/v1/?appid=${appid}&language=${STEAM_LANGUAGE}`,
+    steamUrls.achievements(appid),
   );
   return data?.response.achievements ?? [];
 }
 
-export async function getReviews(appid: number, count = 6) {
-  const data = await steamJson<AppReviewsResponse>(
-    `${STEAM_API}/IUserReviewsService/GetAppReviews/v1/?appid=${appid}&num_per_page=${count}&languages=${STEAM_LANGUAGE}`,
-  );
+export async function getReviews(appid: number) {
+  const data = await steamJson<AppReviewsResponse>(steamUrls.reviews(appid));
   return data?.response;
 }
 
-/** Monthly up/down review counts since release. */
 export async function getReviewHistogram(appid: number) {
   const data = await steamJson<ReviewHistogramResponse>(
-    `${STEAM_STORE}/appreviewhistogram/${appid}?l=${STEAM_LANGUAGE}&review_score_preference=0`,
+    steamUrls.reviewHistogram(appid),
   );
   return data?.success === 1 ? data.results : undefined;
 }
 
-/** Official announcements only; the default feed mixes in press sites. */
-export async function getNews(appid: number, count = 5) {
-  const data = await steamJson<NewsResponse>(
-    `${STEAM_API}/ISteamNews/GetNewsForApp/v2/?appid=${appid}&count=${count}&maxlength=400&feeds=steam_community_announcements`,
-  );
+export async function getNews(appid: number) {
+  const data = await steamJson<NewsResponse>(steamUrls.news(appid));
   return data?.appnews?.newsitems ?? [];
 }
 
 export async function getDeckReport(appid: number) {
-  const data = await steamJson<DeckReportResponse>(
-    `${STEAM_STORE}/saleaction/ajaxgetdeckappcompatibilityreport?nAppID=${appid}&l=${STEAM_LANGUAGE}`,
-  );
+  const data = await steamJson<DeckReportResponse>(steamUrls.deckReport(appid));
   return data?.success === 1 ? data.results : undefined;
+}
+
+export async function getFrameRateStats(appid: number) {
+  const data = await steamJson<FrameRateResponse>(steamUrls.frameRates(appid));
+  return data?.response.frame_rates ?? [];
 }
 
 /** Steam's weekly top sellers by revenue (up to 100), with row data. */
@@ -297,30 +245,74 @@ export async function getWeeklyTopSellers(
   count = 100,
 ): Promise<WeeklyTopSeller[]> {
   const data = await steamJson<WeeklyTopSellersResponse>(
-    serviceUrl("IStoreTopSellersService/GetWeeklyTopSellers/v1/", {
-      country_code: STEAM_COUNTRY,
-      context: STORE_CONTEXT,
-      data_request: LIST_DATA_REQUEST,
-      page_count: count,
-    }),
+    steamUrls.weeklyTopSellers(count),
   );
   return (data?.response.ranks ?? []).filter(
     (rank) => rank.item?.success === 1 && rank.item.visible !== false,
   );
 }
 
-/** Today's top 100 by concurrent players. */
 export async function getConcurrentChart() {
   const data = await steamJson<ConcurrentChartResponse>(
-    `${STEAM_API}/ISteamChartsService/GetGamesByConcurrentPlayers/v1/`,
+    steamUrls.concurrentChart(),
   );
   return data?.response.ranks ?? [];
 }
 
-/** Undocumented: 30-day FPS reports per (unlabelled) hardware cluster. */
-export async function getFrameRateStats(appid: number) {
-  const data = await steamJson<FrameRateResponse>(
-    `${STEAM_API}/IGamePerformanceStatsService/GetGameFrameRateStats/v1/?appid=${appid}`,
-  );
-  return data?.response.frame_rates ?? [];
+// ---------------------------------------------------------------------------
+// The whole page
+// ---------------------------------------------------------------------------
+
+/** Everything a game page shows; `undefined` if Steam has no such app. */
+export async function loadGamePage(appid: number) {
+  const item = await getGameStoreItem(appid);
+  if (!item) return;
+
+  const dlcIds = item.extra_details?.dlc_for_purchase?.dlc?.map((d) => d.appid);
+  const [
+    tagNames,
+    categoryNames,
+    players,
+    chart,
+    histogram,
+    reviews,
+    achievements,
+    deckReport,
+    frameRates,
+    news,
+    dlcCards,
+    similar,
+  ] = await Promise.all([
+    getTagNames(),
+    getCategoryNames(),
+    getCurrentPlayers(appid),
+    getConcurrentRank(appid),
+    getReviewHistogram(appid),
+    getReviews(appid),
+    getAchievements(appid),
+    getDeckReport(appid),
+    getFrameRateStats(appid),
+    getNews(appid),
+    getStoreCards(dlcIds ?? []),
+    getSimilarGames(appid),
+  ]);
+
+  return {
+    item,
+    tagNames,
+    categoryNames,
+    players,
+    chart,
+    histogram,
+    reviews,
+    achievements,
+    deckReport,
+    frameRates,
+    news,
+    dlcCards,
+    similar,
+    loadedAt: new Date(),
+  };
 }
+
+export type GamePageData = NonNullable<Awaited<ReturnType<typeof loadGamePage>>>;

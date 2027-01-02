@@ -6,14 +6,13 @@ import { itemListJsonLd, JsonLd, pageMetadata } from "@/shared/seo";
 import { gameDetailsPath } from "@/shared/utils";
 
 export const dynamic = "force-static";
-export const revalidate = 3600;
 
 const TITLE = "Steam Top Sellers This Week";
 
 export const metadata = pageMetadata({
   title: "Steam Top Sellers This Week: Top 100",
   description:
-    "Steam's 100 best-selling games this week by revenue, with last week's rank, weeks on the chart, price and discounts. Updated every hour.",
+    "Steam's 100 best-selling games this week by revenue, with last week's rank, weeks on the chart, price and discounts. Updated every few hours.",
   path: "/top-sellers",
 });
 

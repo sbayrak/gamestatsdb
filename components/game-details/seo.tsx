@@ -1,6 +1,7 @@
 import { absoluteUrl, SITE_NAME } from "@/shared/constants/site";
 import { clampDescription } from "@/shared/seo";
-import { getConcurrentRank, getCurrentPlayers, STEAM_COUNTRY } from "./api";
+import type { GamePageData } from "./api";
+import { STEAM_COUNTRY } from "./steam-urls";
 import { NamedTag, StoreItem } from "./types";
 import {
   formatCompact,
@@ -185,11 +186,12 @@ function priceSentence(item: StoreItem): string | undefined {
  * The page's key facts in plain sentences. Search engines and AI answers
  * quote text far more readily than numbers spread across stat cards.
  */
-export async function GameSummary({ item }: { item: StoreItem }) {
-  const [players, chart] = await Promise.all([
-    getCurrentPlayers(item.id),
-    getConcurrentRank(item.id),
-  ]);
+export function GameSummary({
+  item,
+  players,
+  chart,
+  loadedAt,
+}: Pick<GamePageData, "item" | "players" | "chart" | "loadedAt">) {
   const reviews = item.reviews?.summary_filtered;
 
   const sentences = [
@@ -208,13 +210,12 @@ export async function GameSummary({ item }: { item: StoreItem }) {
 
   if (!sentences.length) return null;
 
-  const asOf = new Date();
   return (
     <p className="max-w-4xl text-[0.9375rem] leading-relaxed text-foreground/75">
       {sentences.join(" ")}{" "}
       <span className="text-muted-foreground">
         (Steam data as of{" "}
-        <time dateTime={asOf.toISOString()}>{formatUtcTimestamp(asOf)}</time>.)
+        <time dateTime={loadedAt.toISOString()}>{formatUtcTimestamp(loadedAt)}</time>.)
       </span>
     </p>
   );

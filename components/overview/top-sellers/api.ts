@@ -1,3 +1,4 @@
+import { steamJson } from "@/components/game-details/api";
 import { filterDuplicateById } from "@/shared/filterDuplicate";
 import { FeaturedCategories, TopSellers, TopSellersItems } from "./types";
 
@@ -7,22 +8,7 @@ const FEATURED_CATEGORIES_URL =
 async function getFeaturedCategories(): Promise<
   FeaturedCategories | undefined
 > {
-  try {
-    // Not stored; the pages are. See components/game-details/api.ts.
-    const response = await fetch(FEATURED_CATEGORIES_URL, {
-      cache: "no-store",
-    });
-
-    if (!response.ok) throw new Error("error");
-
-    const result = (await response.json()) as FeaturedCategories;
-
-    return result;
-  } catch (error) {
-    console.error("Error occured getFeaturedCategories:", error);
-  }
-
-  return;
+  return steamJson<FeaturedCategories>(FEATURED_CATEGORIES_URL);
 }
 
 async function getTopSellersFromFeaturedCategories(): Promise<

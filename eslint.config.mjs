@@ -11,6 +11,7 @@ export default defineConfig([
     "node_modules/**",
     ".next/**",
     "out/**",
+    ".wrangler/**",
     "build/**",
     "next-env.d.ts",
     "coverage/**",

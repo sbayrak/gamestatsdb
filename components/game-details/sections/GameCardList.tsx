@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getSimilarGames, getStoreCards } from "../api";
 import { StoreItem } from "../types";
 import { gameDetailsPath } from "@/shared/utils";
 import { storeAssetUrl } from "../utils";
@@ -25,9 +24,8 @@ function CardPrice({ item }: { item: StoreItem }) {
 }
 
 /**
- * `nofollow`: every card leads to a page with more cards, so crawlers could
- * walk from the sitemap's games into Steam's 150k+ apps and DLC, each one a
- * page to build. Popular games are in the sitemap and charts anyway.
+ * `nofollow`: most cards lead to games that only load in the browser, which
+ * crawlers can't read. Popular games are in the sitemap and charts anyway.
  */
 function GameCard({ item }: { item: StoreItem }) {
   const image =
@@ -87,11 +85,15 @@ function CardGrid({ items }: { items: StoreItem[] }) {
   );
 }
 
-export async function DlcSection({ item }: { item: StoreItem }) {
+export function DlcSection({
+  item,
+  cards,
+}: {
+  item: StoreItem;
+  cards: StoreItem[];
+}) {
   const dlc = item.extra_details?.dlc_for_purchase;
   if (!dlc?.dlc?.length) return null;
-
-  const cards = await getStoreCards(dlc.dlc.map((d) => d.appid));
 
   return (
     <Section
@@ -109,9 +111,7 @@ export async function DlcSection({ item }: { item: StoreItem }) {
   );
 }
 
-export async function SimilarGamesSection({ appid }: { appid: number }) {
-  const games = await getSimilarGames(appid, 8);
-
+export function SimilarGamesSection({ games }: { games: StoreItem[] }) {
   return (
     <Section id="similar" title="More like this">
       {games.length ? (

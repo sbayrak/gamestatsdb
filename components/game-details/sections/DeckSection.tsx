@@ -1,6 +1,6 @@
 import { Check, CircleAlert, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getDeckReport, getFrameRateStats } from "../api";
+import type { GamePageData } from "../api";
 import { DeckCompatCategory } from "../types";
 import { DECK_LABELS, formatCompact, humanizeDeckToken } from "../utils";
 import { DECK_STYLES } from "./KeyStats";
@@ -17,11 +17,13 @@ const RESULT_STYLES: Record<number, { icon: typeof Check; className: string }> =
 const FPS_TARGET = 60;
 
 /** Steam Deck verification + 30-day average frame rates. */
-export async function DeckSection({ appid }: { appid: number }) {
-  const [report, frameRates] = await Promise.all([
-    getDeckReport(appid),
-    getFrameRateStats(appid),
-  ]);
+export function DeckSection({
+  report,
+  frameRates,
+}: {
+  report: GamePageData["deckReport"];
+  frameRates: GamePageData["frameRates"];
+}) {
   const category = report?.resolved_category ?? DeckCompatCategory.Unknown;
   const style = DECK_STYLES[category];
   const BadgeIcon = style.icon;

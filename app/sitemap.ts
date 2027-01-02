@@ -1,20 +1,9 @@
 import type { MetadataRoute } from "next";
-import {
-  getConcurrentChart,
-  getStoreListItems,
-  getWeeklyTopSellers,
-} from "@/components/game-details/api";
-import { getTrendingGames } from "@/components/overview/trending/api";
-import { getSpecialsData } from "@/components/overview/top-sellers/api";
+import { getPopularGames } from "@/components/game-details/popular";
 import { absoluteUrl, SITE_URL } from "@/shared/constants/site";
 import { gameDetailsPath } from "@/shared/utils";
 
-// Rebuilt hourly, like the charts it lists.
 export const dynamic = "force-static";
-export const revalidate = 3600;
-
-/** Steam store app type for demos: thin pages that shouldn't be indexed. */
-const APP_TYPE_DEMO = 1;
 
 const STATIC_PAGES: Array<{
   path: string;
@@ -31,43 +20,9 @@ const STATIC_PAGES: Array<{
   { path: "/disclaimer", changeFrequency: "yearly", priority: 0.2 },
 ];
 
-/**
- * Popular games only: most played, most concurrent, top sellers and specials
- * (about 250 games). Steam has 150k+ apps, mostly DLC, demos and tools;
- * listing them all would flood Google with thin pages, and crawling them all
- * would use up the hosting plan. "Similar games" and DLC links are nofollow
- * for the same reason.
- */
-async function popularGames(): Promise<Map<number, string>> {
-  const [mostPlayed, topSellers, specials, concurrent] = await Promise.all([
-    getTrendingGames(100),
-    getWeeklyTopSellers(100),
-    getSpecialsData(),
-    getConcurrentChart(),
-  ]);
-
-  const games = new Map<number, string>();
-  for (const game of mostPlayed) games.set(game.appid, game.name);
-  for (const seller of topSellers) {
-    if (seller.item?.name && seller.item.type !== APP_TYPE_DEMO) {
-      games.set(seller.appid, seller.item.name);
-    }
-  }
-  for (const special of specials ?? []) games.set(special.id, special.name);
-
-  // The concurrent chart has ids only; look up names for the new ones.
-  const unnamed = concurrent
-    .map((rank) => rank.appid)
-    .filter((appid) => !games.has(appid));
-  for (const item of await getStoreListItems(unnamed)) {
-    if (item.type !== APP_TYPE_DEMO) games.set(item.id, item.name);
-  }
-
-  return games;
-}
-
+/** Lists exactly the games that have a static page (see getPopularGames). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const games = await popularGames();
+  const games = await getPopularGames();
 
   return [
     ...STATIC_PAGES.map(({ path, changeFrequency, priority }) => ({
@@ -76,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency,
       priority,
     })),
-    ...[...games].map(([appid, name]) => ({
+    ...games.map(({ appid, name }) => ({
       url: absoluteUrl(gameDetailsPath(appid, name)),
       changeFrequency: "daily" as const,
       priority: 0.7,

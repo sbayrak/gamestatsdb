@@ -6,8 +6,8 @@ import { formatNumber } from "../utils";
 const FIVE_MINUTES = 5 * 60 * 1000;
 
 /**
- * Current player count. The page around it is cached for a day, so this
- * shows the count it was built with, then swaps in a live one.
+ * Current player count. The page around it is rebuilt every few hours, so
+ * this shows the count it was built with, then swaps in a live one.
  */
 export function LivePlayers({
   appid,

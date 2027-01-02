@@ -1,7 +1,7 @@
 import { Award } from "lucide-react";
 import { ReactNode } from "react";
-import { getCategoryNames } from "../api";
-import { NamedTag, StoreItem } from "../types";
+import type { GamePageData } from "../api";
+import { NamedTag } from "../types";
 import { formatDate } from "../utils";
 import { Section } from "./Section";
 
@@ -15,14 +15,11 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Overview sidebar: key facts, player tags, features and awards. */
-export async function DetailsSection({
+export function DetailsSection({
   item,
   tags,
-}: {
-  item: StoreItem;
-  tags: NamedTag[];
-}) {
-  const categoryNames = await getCategoryNames();
+  categoryNames,
+}: Pick<GamePageData, "item" | "categoryNames"> & { tags: NamedTag[] }) {
   // Different category ids can share a display name (e.g. two "Steam
   // Workshop" entries), so dedupe by name.
   const features = [
